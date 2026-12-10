@@ -454,7 +454,7 @@ footer{background:var(--bg2);border-top:1px solid var(--line);padding:32px 0}
 <footer><div class="wrap fgrid">
   <div><span class="lab">Contact / Lucknow</span><p id="fmail"><a href="https://www.linkedin.com/in/ayazmirza54" rel="noopener">linkedin.com/in/ayazmirza54</a></p><p><span id="clock">--:--</span> IST · local time</p></div>
   <div><span class="lab">Elsewhere</span><div class="row"><a href="https://github.com/ayazmirza54" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/ayazmirza54" rel="noopener">LinkedIn</a><a href="https://dev.to/ayazmirza54" rel="noopener">Writing</a><a href="https://x.com/ayazmirza54" rel="noopener">X</a></div></div>
-  <div><span class="lab">Colophon</span><p>Hand-written HTML, no tracking. Updated 2026.</p><a href="#top" class="ul">Back to top ↑</a></div>
+  <div><span class="lab">Colophon</span><p>Hand-written HTML, no tracking. Diagrams by <a href="https://reactflow.dev" rel="noopener">React Flow</a>, icons by <a href="https://lucide.dev" rel="noopener">Lucide</a>. Updated 2026.</p><a href="#top" class="ul">Back to top ↑</a></div>
 </div></footer>
 <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #snd{display:grid;place-items:center;width:36px;min-height:36px;padding:0;background:none;border:1px solid var(--line2);color:var(--mute);cursor:pointer}
@@ -479,6 +479,28 @@ footer{background:var(--bg2);border-top:1px solid var(--line);padding:32px 0}
 #hart>*{animation:rise .25s ease-out}
 .pill{transition:color .2s}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}}
+/* React Flow diagrams (assets/flow.js), themed to the site; the global reduced-motion rule stops the animated edges */
+.flow{width:100%;position:relative}
+.flow .react-flow__node-card{padding:0;border:0;background:none;border-radius:0}
+.fnode{box-sizing:border-box;height:36px;display:flex;align-items:center;gap:7px;padding:0 8px;background:var(--box);border:1px solid var(--line2);border-radius:7px;
+  font:11.5px "OpenMono Kinky",ui-monospace,monospace;color:var(--ink);cursor:grab;
+  box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent) inset,0 8px 18px -12px rgba(0,0,0,.55);transition:border-color .2s,box-shadow .2s,transform .2s}
+.react-flow__node.dragging .fnode{cursor:grabbing;transform:scale(1.04);box-shadow:0 14px 28px -12px rgba(0,0,0,.6),0 0 0 3px var(--accs)}
+.fnode:hover{border-color:var(--acc);box-shadow:0 0 0 3px var(--accs),0 8px 18px -12px rgba(0,0,0,.55)}
+.fnode.hl{background:var(--boxhl);border-color:var(--acc)}
+.fnode.x{border-style:dashed;border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--box))}
+.fi{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;flex:none;color:var(--mute);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.fnode.hl .fi{color:var(--acc);background:var(--accs)}.fnode.x .fi{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.fi svg{width:13px;height:13px}
+.fl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flow .react-flow__handle{opacity:0;pointer-events:none;width:1px;height:1px;min-width:0;min-height:0;border:0;background:none}
+.flow .react-flow__edge-path{stroke:color-mix(in srgb,var(--acc) 55%,var(--line2));stroke-width:1.4}
+.flow .react-flow__edge.live .react-flow__edge-path{stroke:var(--acc);stroke-width:1.6;stroke-dasharray:6 4;animation:flowdash .6s linear infinite}
+.flow .react-flow__edge.x .react-flow__edge-path{stroke:var(--red);stroke-dasharray:4 3}
+.flow .react-flow__background circle{fill:color-mix(in srgb,var(--mute) 40%,transparent)}
+@keyframes flowdash{to{stroke-dashoffset:-10}}
+#pfig .flow{animation:rise .3s ease-out}
+
 @keyframes draw{from{stroke-dashoffset:1}}
 @keyframes pop{40%{transform:scale(1.15)}}
 @keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}

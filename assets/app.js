@@ -54,7 +54,7 @@ function plate(d,h=230){
     if(c.x+c.w<=a.x){const x1=a.x,x2=c.x+c.w,m=(x1+x2)/2;return `M${x1},${ay}H${m}V${cy}H${x2+3}`}
     const down=c.y>a.y,x1=a.x+a.w/2,y1=down?a.y+H:a.y,x2=c.x+c.w/2,y2=down?c.y:c.y+H,m=(y1+y2)/2;return `M${x1},${y1}V${m}H${x2}V${down?y2-3:y2+3}`});
   const t=[[12,12,1,1],[548,12,-1,1],[12,h-12,1,-1],[548,h-12,-1,-1]].map(([x,y,sx,sy])=>`<path class="tick" d="M${x},${y+10*sy}V${y}H${x+10*sx}"/>`).join("");
-  return `<svg viewBox="0 0 560 ${h}" role="img" aria-label="${esc(d.alt)}"><defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" style="fill:var(--acc)"/></marker></defs>${t}
+  return `<svg viewBox="0 0 560 ${h}" role="img" aria-label="${esc(d.alt)}" data-flow="${esc(JSON.stringify({b:d.b,e:d.e,h}))}"><defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" style="fill:var(--acc)"/></marker></defs>${t}
   ${e.map(p=>`<path class="ed" pathLength="1" d="${p}" marker-end="url(#ar)"/>`).join("")}
   ${B.map(b=>`<rect class="bx ${b.k||""}" x="${b.x}" y="${b.y}" width="${b.w}" height="${H}"/><text class="bt" x="${b.x+b.w/2}" y="${b.y+H/2}">${esc(b.t)}</text>`).join("")}</svg>`;
 }
@@ -114,7 +114,7 @@ const W=[
   p:"Hold a key, speak, release: Echofy transcribes locally with Whisper and types the text into whatever window has focus. It sends real keystrokes, so it also works inside Remote Desktop sessions, which is where most of my working day happens. No cloud and no API key; it ships as one Windows .exe, released by GitHub Actions.",
   st:"Python · faster-whisper · Windows · GitHub Actions",l:[["Download and source","https://github.com/ayazmirza54/echofy","echofy"]],
   ft:"Data flow",fc:"Hotkey → microphone → local Whisper → keystrokes, over RDP too",note:["Status","v0.1.0 released."],
-  d:{alt:"Holding the hotkey records the microphone, Whisper transcribes locally, and the text is typed as keystrokes.",b:[[20,95,100,"hotkey"],[160,95,110,"mic"],[310,95,120,"whisper","hl"],[470,95,70,"type"]],e:[[0,1],[1,2],[2,3]]}}
+  d:{alt:"Holding the hotkey records the microphone, Whisper transcribes locally, and the text is typed as keystrokes.",b:[[20,95,100,"hotkey"],[160,95,110,"mic"],[300,95,120,"whisper","hl"],[450,95,90,"type"]],e:[[0,1],[1,2],[2,3]]}}
 ];
 $("studies").innerHTML=W.map((w,i)=>`<article class="study"><div class="top lab"><span class="acc">Study 0${i+1} / 04</span><span>${esc(w.k)}</span></div><div class="sgrid">
  <div><h3>${esc(w.n)}</h3><p class="sub">${esc(w.s)}</p><p class="desc">${esc(w.p)}</p><p class="stack">${esc(w.st)}</p>
@@ -259,6 +259,14 @@ if(RESUME_URL)document.querySelectorAll(".resume").forEach(a=>{a.href=RESUME_URL
 if(EMAIL){$("mailbox").hidden=false;$("mailto").textContent=EMAIL;$("mailto").href="mailto:"+EMAIL;
   $("fmail").innerHTML=`<a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a>`;
   $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(EMAIL);$("copied").textContent="Copied";sfx.copy()}catch{$("copied").textContent="Select the address above"}}}
+
+// ---- diagrams: once the page is idle, load React Flow and upgrade the SVG plates (assets/flow.js); the SVGs are the fallback ----
+(window.requestIdleCallback||(f=>setTimeout(f,200)))(()=>{
+  const css=document.createElement("link");css.rel="stylesheet";css.href="assets/vendor/reactflow.css";document.head.prepend(css);
+  ["react.production.min.js","react-dom.production.min.js","reactflow.umd.js","../flow.js"].reduce((p,f)=>p.then(()=>new Promise((ok,no)=>{
+    const s=document.createElement("script");s.src="assets/vendor/"+f;s.onload=ok;s.onerror=no;document.head.append(s)})),Promise.resolve())
+    .catch(()=>{}); // a failed load just leaves the SVG diagrams in place
+});
 
 // ---- dark by default; light on request, remembered per browser ----
 const root=document.documentElement,mode=$("mode");

@@ -44,9 +44,16 @@ with sync_playwright() as p:
             assert pg.locator("#mailbox").is_visible() and pg.locator("#contact .resume").is_visible(), "email/résumé hidden"
         assert pg.locator("#live li").count() == 4 and pg.locator("#curl").count() == 1
 
+        # diagrams upgrade from SVG to React Flow: every node and edge drawn, no label cut off
+        wait(pg, "document.documentElement.classList.contains('flows') && document.querySelectorAll('.study .react-flow__node').length == 20")
+        assert pg.locator("#portrait .react-flow__node").count() == 7 and pg.locator(".study .react-flow__edge").count() == 18
+        assert pg.evaluate("[...document.querySelectorAll('.fl')].every(e => e.scrollWidth <= e.clientWidth)"), "diagram label truncated"
+        assert pg.locator("svg[data-flow]").count() == 0, "a plate was not upgraded"
+
         # approach stepper, by keyboard
         pg.focus("#st0"); pg.keyboard.press("ArrowDown")
         assert pg.text_content("#pname") == "Count gate"
+        wait(pg, "document.querySelectorAll('#pfig .react-flow__node').length == 5")  # redrawn plate upgraded too
 
         # batch lab: clean run, then each fault and its recovery
         pill = "document.getElementById('pill').textContent"
