@@ -1,0 +1,277 @@
+{
+// ---- Edit these. Empty values keep the related buttons hidden. ----
+const EMAIL = "ayazmirza54@gmail.com";
+const RESUME_URL = "/AyazMirzaResume.pdf";
+const PHOTO_URL = "";   // e.g. "/photo.jpg" (shown in black and white, like a printed plate)
+
+const $=id=>document.getElementById(id);
+// ---- sound: synthesized with Web Audio, no files. Off until the visitor turns it on; the choice is remembered. ----
+const sfx=(()=>{
+  let ctx=null,out=null,nb=null,on=false;
+  const init=()=>{
+    if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+      ctx=new AC();out=ctx.createGain();out.gain.value=.22;out.connect(ctx.destination)}
+    if(ctx.state=="suspended")ctx.resume();return true};
+  // one enveloped oscillator; optional pitch glide to `to`
+  const tone=(f,d,{type="sine",g=.5,to=0,at=0}={})=>{const t=ctx.currentTime+at,o=ctx.createOscillator(),v=ctx.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+    v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.004);v.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(v).connect(out);o.start(t);o.stop(t+d+.02)};
+  // a burst of band-passed noise: the "click" part of a key or switch
+  const noise=(d,{g=.4,f=3000,q=1,at=0}={})=>{
+    if(!nb){nb=ctx.createBuffer(1,ctx.sampleRate*.2|0,ctx.sampleRate);const c=nb.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+    const t=ctx.currentTime+at,s=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),v=ctx.createGain();
+    s.buffer=nb;bp.type="bandpass";bp.frequency.value=f;bp.Q.value=q;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);
+    s.connect(bp).connect(v).connect(out);s.start(t);s.stop(t+d+.02)};
+  const play=fn=>(...a)=>{if(on&&init())fn(...a)};
+  return{
+    get on(){return on},
+    set(v){on=v;if(v&&init()){tone(523,.1,{g:.18});tone(784,.18,{g:.18,at:.08})}},
+    click:play(()=>{noise(.03,{g:.5,f:3200,q:2});tone(1800,.025,{g:.05,type:"square"})}),
+    key:play(()=>noise(.022,{g:.35,f:2200+Math.random()*1000,q:3})),
+    tick:play(()=>tone(1320,.04,{g:.1,type:"triangle"})),
+    peek:play(()=>tone(2600,.03,{g:.035})),
+    ok:play(()=>{tone(660,.14,{g:.2});tone(990,.24,{g:.18,at:.09})}),
+    warn:play(()=>{tone(520,.12,{type:"triangle",g:.2});tone(520,.12,{type:"triangle",g:.2,at:.16})}),
+    fail:play(()=>{tone(190,.3,{type:"sawtooth",g:.1,to:110});noise(.12,{g:.15,f:400})}),
+    copy:play(()=>{tone(1400,.05,{g:.12});tone(2100,.07,{g:.12,at:.06})}),
+    toggle:play(up=>tone(up?480:880,.09,{type:"triangle",g:.15,to:up?880:480}))
+  };
+})();
+const snd=$("snd"),showSnd=()=>{snd.setAttribute("aria-pressed",sfx.on);snd.title=sfx.on?"Sound on":"Sound off"};
+try{if(localStorage.getItem("sound")=="on")sfx.set(true)}catch{}showSnd();
+snd.onclick=()=>{sfx.set(!sfx.on);showSnd();try{localStorage.setItem("sound",sfx.on?"on":"off")}catch{}};
+// every press gets a click; keyboard movement gets a softer key sound (Enter/Space already make a click)
+document.addEventListener("click",e=>{const t=e.target.closest("button,a,select");if(t&&t!=snd)sfx.click()},true);
+document.addEventListener("keydown",e=>{if(!e.repeat&&["Tab","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Escape"].includes(e.key))sfx.key()});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+
+// ---- line-drawn plates: boxes [x,y,w,label,kind] and edges [from,to] ----
+function plate(d,h=230){
+  const H=36,B=d.b.map(([x,y,w,t,k])=>({x,y,w,t,k}));
+  const e=d.e.map(([i,j])=>{const a=B[i],c=B[j],ay=a.y+H/2,cy=c.y+H/2;
+    if(c.x>=a.x+a.w){const x1=a.x+a.w,x2=c.x,m=(x1+x2)/2;return `M${x1},${ay}H${m}V${cy}H${x2-3}`}
+    if(c.x+c.w<=a.x){const x1=a.x,x2=c.x+c.w,m=(x1+x2)/2;return `M${x1},${ay}H${m}V${cy}H${x2+3}`}
+    const down=c.y>a.y,x1=a.x+a.w/2,y1=down?a.y+H:a.y,x2=c.x+c.w/2,y2=down?c.y:c.y+H,m=(y1+y2)/2;return `M${x1},${y1}V${m}H${x2}V${down?y2-3:y2+3}`});
+  const t=[[12,12,1,1],[548,12,-1,1],[12,h-12,1,-1],[548,h-12,-1,-1]].map(([x,y,sx,sy])=>`<path class="tick" d="M${x},${y+10*sy}V${y}H${x+10*sx}"/>`).join("");
+  return `<svg viewBox="0 0 560 ${h}" role="img" aria-label="${esc(d.alt)}"><defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" style="fill:var(--acc)"/></marker></defs>${t}
+  ${e.map(p=>`<path class="ed" pathLength="1" d="${p}" marker-end="url(#ar)"/>`).join("")}
+  ${B.map(b=>`<rect class="bx ${b.k||""}" x="${b.x}" y="${b.y}" width="${b.w}" height="${H}"/><text class="bt" x="${b.x+b.w/2}" y="${b.y+H/2}">${esc(b.t)}</text>`).join("")}</svg>`;
+}
+
+// ---- hero figure: photo if given, otherwise the career graph ----
+if(PHOTO_URL){$("portrait").innerHTML=`<img src="${esc(PHOTO_URL)}" alt="Portrait of Ayaz Mirza">`;$("figcap").textContent="Fig. 01 — Portrait"}
+else $("portrait").innerHTML=plate({alt:"Career as a job graph: Lucknow 2013, B.Tech 2015 to 2019, Wipro from 2019, telecom and banking clients, Senior Consultant now.",
+  b:[[170,40,220,"2013 · Lucknow"],[170,120,220,"2015–19 · B.Tech CS"],[170,200,220,"2019 · Wipro","hl"],[40,290,200,"telecom client"],[320,290,200,"banking client"],[150,380,260,"now · Sr Consultant","hl"],[150,460,260,"next role →"]],
+  e:[[0,1],[1,2],[2,3],[2,4],[3,5],[4,5],[5,6]]},530).replace('viewBox="0 0 560 530"','viewBox="0 0 560 530" style="width:94%"');
+
+// ---- approach stepper ----
+const A=[
+ {n:"Land",s:"No file, no run.",p:"Source contract",cl:"Trigger / data + control file",cr:"Owner / upstream feed",
+  t:"A job starts when both the data file and its control file are in S3, not when the clock says so. Until then, everything downstream waits.",
+  d:{alt:"Data file and control file land in S3, then a file check gates the job.",b:[[30,40,130,"sales.dat"],[30,150,130,"sales.ctl"],[215,95,130,"S3 landing"],[400,95,130,"file check","hl"]],e:[[0,2],[1,2],[2,3]]}},
+ {n:"Validate",s:"Count before you touch.",p:"Count gate",cl:"Rule / counts must match",cr:"Else / quarantine",
+  t:"The control file says how many rows to expect. If the file disagrees, it goes to quarantine and yesterday's data stays live.",
+  d:{alt:"Control count and row count are compared; a match loads, a mismatch goes to quarantine.",b:[[20,40,150,"ctl: 12,480"],[20,150,150,"rows: 12,480"],[230,95,110,"compare","hl"],[410,40,130,"load"],[410,150,130,"quarantine","x"]],e:[[0,2],[1,2],[2,3],[2,4]]}},
+ {n:"Map",s:"Write the order down.",p:"Dependency map",cl:"Order / in the scheduler",cr:"Never / from memory",
+  t:"Enterprise jobs feed presentation jobs. I put that order in the scheduler so no job reads a table that hasn't finished loading.",
+  d:{alt:"Enterprise layer feeds two presentation jobs, which feed reports.",b:[[20,95,130,"enterprise"],[205,40,150,"presentation A"],[205,150,150,"presentation B"],[420,95,120,"reports","hl"]],e:[[0,1],[0,2],[1,3],[2,3]]}},
+ {n:"Build",s:"Make reruns safe.",p:"Load pattern",cl:"Write / staging first",cr:"Then / swap",
+  t:"Load into staging and swap at the end, so a rerun after a failure doesn't leave half a day's data behind.",
+  d:{alt:"Input goes through the Ab Initio graph into staging, then is swapped into the target.",b:[[20,95,90,"input"],[140,95,110,"graph","hl"],[280,95,110,"staging"],[420,95,120,"target"]],e:[[0,1],[1,2],[2,3]]}},
+ {n:"Watch",s:"Nobody posts screenshots.",p:"Health check",cl:"Sources / four dashboards",cr:"Output / one summary",
+  t:"Health checks were screenshots posted by hand. I'm replacing them with a script that reads the same sources and posts one honest summary.",
+  d:{alt:"EC2, Control Center, Datadog and CloudWatch feed a health-check script that posts to Teams.",b:[[20,22,130,"EC2"],[20,72,130,"Control Ctr"],[20,122,130,"Datadog"],[20,172,130,"CloudWatch"],[230,97,150,"healthcheck.sh","hl"],[430,97,110,"Teams"]],e:[[0,4],[1,4],[2,4],[3,4],[4,5]]}},
+ {n:"Recover",s:"A standby that's really there.",p:"Cold DR",cl:"RPO / last snapshot",cr:"State / cold until needed",
+  t:"Cold DR: nothing runs in the second region until it's needed, but the snapshots, images and replicated S3 data are already there. This is the design I'm working on now.",
+  d:{alt:"Primary region is down; snapshots and the S3 replica restore a standby region.",b:[[20,40,150,"primary ✕","x"],[20,150,150,"snapshots"],[220,150,140,"S3 replica"],[410,95,130,"standby","hl"]],e:[[1,3],[2,3]]}}
+];
+$("stages").innerHTML=A.map((a,i)=>`<button role="tab" id="st${i}" aria-controls="stagepanel" aria-selected="${i==0}" tabindex="${i?-1:0}"><span class="lab">0${i+1}</span><span><b>${a.n}</b><small>${a.s}</small></span><i aria-hidden="true">${i?"·":"→"}</i></button>`).join("");
+const tabs=[...document.querySelectorAll("#stages button")];
+const showStage=i=>{const a=A[i];tabs.forEach((t,j)=>{t.setAttribute("aria-selected",j==i);t.tabIndex=j==i?0:-1;t.querySelector("i").textContent=j==i?"→":"·"});
+  $("stagepanel").setAttribute("aria-labelledby","st"+i);$("pnum").textContent=`Plate 0${i+1} / 06`;$("pname").textContent=a.p;$("pfig").innerHTML=plate(a.d);$("pcl").textContent=a.cl;$("pcr").textContent=a.cr;$("ptext").textContent=a.t};
+tabs.forEach((t,i)=>{t.onclick=()=>showStage(i);t.onkeydown=e=>{const k={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();const n=(i+k+6)%6;showStage(n);tabs[n].focus()}}});
+showStage(0);
+
+// ---- selected work ----
+const W=[
+ {k:"ETL engine · open source · 2026",n:"Openitio",s:"An open ETL workbench, shaped like the enterprise tools I use every day.",
+  p:"Seven years of Ab Initio taught me what a serious ETL platform is made of: a graphical designer, a parallel engine, a metadata repository and a control center. Openitio is my own open-source take on that shape. You draw a graph on an Excalidraw canvas; a pure-Python engine runs it with partition parallelism and multifile datasets; and a failed job recovers from its checkpoints by rerunning only the partition that broke. It's an independent build: no Ab Initio code, formats or binaries.",
+  st:"Python (standard-library engine) · FastAPI · React · TypeScript · SQLite · Docker",l:[["Source on GitHub","https://github.com/ayazmirza54/openitio","openitio"]],
+  ft:"Architecture",fc:"Designer → engine → multifile datasets, with the repository and control center alongside",note:["Inside","22 components, checkpoint/restart recovery, a job control center and the openco CLI."],
+  d:{alt:"The graphical designer submits graphs to the OpenCo engine, which writes multifile datasets and records versions and checkpoints in the metadata repository under the control center.",b:[[20,95,120,"OpenGDE"],[190,95,150,"OpenCo engine","hl"],[400,30,140,"MFS · 4 parts"],[400,95,140,"OpenEME repo"],[400,160,140,"OpenControl"]],e:[[0,1],[1,2],[1,3],[1,4]]}},
+ {k:"AI ops · pipeline triage · 2026",n:"Night Watch",s:"Overnight pipeline failures, triaged before the morning call.",
+  p:"When a nightly job fails, Night Watch gathers the last log lines, recent runs and the runbook, and asks a Gemini model to classify the failure. The model never gets the final say: plain code scores its evidence, auto-fixes only safe, low-risk cases, and sends anything uncertain to the on-call engineer, who can approve by voice in Hindi or English. Every decision lands in a hash-chained audit log. All jobs and logs in the demo are synthetic.",
+  st:"Next.js · FastAPI · Gemini Live API · Postgres (Neon) · Cloud Run",l:[["Live demo","https://factory-os-night-watch.vercel.app","night-watch"],["Source","https://github.com/ayazmirza54/factory-os-the-night-watch"]],
+  ft:"Decision flow",fc:"Alert → triage → deterministic gate → auto-fix, voice approval or escalation",note:["Safety","No action runs on model text alone: a code gate sets the tier, and a voice approval needs a spoken confirm phrase."],
+  d:{alt:"An alert goes to model triage, then a deterministic gate that either auto-fixes, asks the on-call engineer, or escalates.",b:[[20,95,100,"alert"],[150,95,110,"triage","hl"],[290,95,90,"gate","hl"],[420,30,120,"auto-fix"],[420,95,120,"on-call"],[420,160,120,"escalate","x"]],e:[[0,1],[1,2],[2,3],[2,4],[2,5]]}},
+ {k:"Developer references · live",n:"Open Manuals",s:"Linux, SQL and AWS references that work offline.",
+  p:"Three terminal-styled reference sites behind one address: 8,921 Linux commands; a SQL reference covering 16 database engines, with a dialect-diff tool and an in-browser playground; and the whole Open Guide to AWS with search. No frameworks and no network calls once loaded, so they still work on a locked-down server or from a USB stick.",
+  st:"HTML · JavaScript · zero dependencies · Vercel",l:[["Live site","https://openmanuals.vercel.app","manuals"],["linux.manual","https://linuxmanual.vercel.app","linux-manual"]],
+  ft:"Routing",fc:"One gateway, three static manuals, nothing fetched after load",note:["Status","Live at openmanuals.vercel.app."],
+  d:{alt:"A gateway routes to the Linux, SQL and AWS manuals, all of which work offline.",b:[[20,95,140,"gateway"],[230,30,150,"/linux"],[230,95,150,"/sql","hl"],[230,160,150,"/aws"],[430,95,110,"offline"]],e:[[0,1],[0,2],[0,3],[1,4],[2,4],[3,4]]}},
+ {k:"Desktop tool · open source",n:"Echofy",s:"Voice dictation that stays on your machine.",
+  p:"Hold a key, speak, release: Echofy transcribes locally with Whisper and types the text into whatever window has focus. It sends real keystrokes, so it also works inside Remote Desktop sessions, which is where most of my working day happens. No cloud and no API key; it ships as one Windows .exe, released by GitHub Actions.",
+  st:"Python · faster-whisper · Windows · GitHub Actions",l:[["Download and source","https://github.com/ayazmirza54/echofy","echofy"]],
+  ft:"Data flow",fc:"Hotkey → microphone → local Whisper → keystrokes, over RDP too",note:["Status","v0.1.0 released."],
+  d:{alt:"Holding the hotkey records the microphone, Whisper transcribes locally, and the text is typed as keystrokes.",b:[[20,95,100,"hotkey"],[160,95,110,"mic"],[310,95,120,"whisper","hl"],[470,95,70,"type"]],e:[[0,1],[1,2],[2,3]]}}
+];
+$("studies").innerHTML=W.map((w,i)=>`<article class="study"><div class="top lab"><span class="acc">Study 0${i+1} / 04</span><span>${esc(w.k)}</span></div><div class="sgrid">
+ <div><h3>${esc(w.n)}</h3><p class="sub">${esc(w.s)}</p><p class="desc">${esc(w.p)}</p><p class="stack">${esc(w.st)}</p>
+ ${w.l.length?`<div class="links">${w.l.map(([t,u,pv])=>`<a class="ul" href="${u}" rel="noopener"${pv?` data-peek="${pv}"`:""}>${esc(t)} ↗</a>`).join("")}</div>`:""}</div>
+ <figure style="margin:0"><div class="fighead lab"><span>Fig. W–0${i+1}</span><span>${esc(w.ft)}</span></div><div class="plate">${plate(w.d)}</div><p class="figcap">${esc(w.fc)}</p>
+ <div class="note"><span class="lab acc">${esc(w.note[0])}</span><p>${esc(w.note[1])}</p></div></figure></div></article>`).join("");
+
+// ---- batch lab ----
+const S=[
+ {n:"Source",s:"Upstream feed",c:"Sends sales.dat and sales.ctl each night.",ch:"Both files carry today's business date",o:"Upstream team"},
+ {n:"Landing",s:"S3 bucket",c:"Files land in s3://landing/sales/.",ch:"Objects exist for today",o:"Platform"},
+ {n:"File check",s:"Trigger",c:"The job starts only when the data and control file are both present.",ch:"exists(sales.dat) AND exists(sales.ctl)",o:"Data engineering"},
+ {n:"Validate",s:"Count gate",c:"Row count must match the control file.",ch:"count(sales.dat) = ctl.record_count",o:"Data engineering"},
+ {n:"Graph",s:"Ab Initio",c:"Cleanse, join and aggregate into staging.",ch:"Graph exit code = 0",o:"Data engineering"},
+ {n:"Redshift",s:"Swap load",c:"Swap staging into the live partition.",ch:"Partition swap committed",o:"Data engineering"},
+ {n:"Health post",s:"Teams",c:"Post one summary for the team.",ch:"Message delivered",o:"Support"}
+];
+const F={late:{at:2,gate:"Blocked",msg:"sales.dat landed, sales.ctl missing. Downstream jobs held; upstream owner tagged.",fix:"sales.ctl arrived. Resuming from the file check.",from:2},
+ count:{at:3,gate:"Quarantine",msg:"12,402 rows vs control 12,480. File moved to s3://quarantine/; yesterday's data stays live.",fix:"Upstream resent the file. Rerunning from the start.",from:0},
+ region:{at:5,gate:"Blocked",msg:"Primary region unreachable. Partition swap not attempted.",fix:"",from:5}};
+let just=-1,st=[],sel=3,busy=false,fault=null,runs=0,rows=0,quar=0,lastErr={};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const drawLane=()=>{$("lane").innerHTML=S.map((s,i)=>`<button class="node ${st[i]||""} ${i==sel?"sel":""} ${i==just?"just":""}" type="button" data-i="${i}" aria-pressed="${i==sel}" aria-label="${s.n}, ${st[i]||"idle"}"><span class="n">0${i+1}</span><b>${s.n}</b><small>${s.s}</small></button>`).join("");just=-1}; // `just` animates one redraw only
+const drawInsp=()=>{const s=S[sel];$("ilab").textContent=`Node inspector / 0${sel+1}`;$("iname").textContent=s.n;$("isub").textContent=s.s;
+  $("ikv").innerHTML=[["Contract",s.c],["Check",s.ch],["Last error",lastErr[sel]||"None recorded."],["Owner",s.o]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")};
+const gate=(k,v,cls)=>{$("gatek").textContent="Gate / "+k;$("gatev").textContent=v;const p=$("pill");p.className="pill "+(cls||"");p.textContent="● "+({run:"RUNNING",bad:"BLOCKED",ok:"PASSED"}[cls]||"IDLE")};
+let shown=0;const still=matchMedia("(prefers-reduced-motion: reduce)");
+const counters=()=>{$("cr").textContent=String(runs).padStart(3,"0");$("cq").textContent=quar;
+  // rows loaded rolls up to its new value
+  const from=shown,to=rows,t0=performance.now(),f=t=>{const k=still.matches?1:Math.min(1,(t-t0)/600);shown=Math.round(from+(to-from)*(1-(1-k)**3));$("cl").textContent=shown.toLocaleString("en-IN");if(k<1)requestAnimationFrame(f)};
+  if(from==to)$("cl").textContent=to.toLocaleString("en-IN");else requestAnimationFrame(f)};
+const lock=on=>{busy=on;document.querySelectorAll("#data .ctrls .lb").forEach(b=>{if(b.id!="brec")b.disabled=on});if(on)$("brec").disabled=true};
+async function run(from,f){
+  lock(true);fault=f;if(from==0){st=[];runs++;counters()}gate("running","Batch "+String(runs).padStart(3,"0")+" in progress.","run");
+  for(let i=from;i<S.length;i++){
+    st[i]="run";drawLane();sfx.tick();await sleep(480);
+    if(f&&F[f].at==i){st[i]="fail";just=i;sfx.fail();lastErr[i]=F[f].msg;if(f=="count")quar++;counters();sel=i;drawLane();drawInsp();
+      gate(F[f].gate,F[f].msg,"bad");lock(false);$("brec").disabled=false;return}
+    st[i]="ok";just=i;drawLane();
+  }
+  rows+=12480;counters();sfx.ok();gate("pass","12,480 rows loaded and the summary posted.","ok");fault=null;lock(false);
+}
+async function recover(){
+  const f=fault;if(!f)return;$("brec").disabled=true;
+  if(f=="region"){lock(true);st[5]="warn";just=-1;drawLane();sfx.warn();gate("cold DR","Standby launched from image, Redshift restored from the cross-region snapshot, replaying from the S3 replica.","run");
+    await sleep(1600);st[5]="ok";st[6]="run";just=5;drawLane();sfx.tick();await sleep(480);st[6]="ok";just=6;drawLane();rows+=12480;counters();sfx.ok();fault=null;
+    gate("pass (DR)","Loaded in the standby region; data current to the last snapshot.","ok");lock(false);return}
+  gate("recovering",F[f].fix,"run");await sleep(700);run(F[f].from,null);
+}
+$("lane").onclick=e=>{const b=e.target.closest(".node");if(!b)return;sel=+b.dataset.i;drawLane();drawInsp();document.querySelector(`.node[data-i="${sel}"]`).focus()};
+$("brun").onclick=()=>!busy&&run(0,null);
+document.querySelectorAll("#data [data-f]").forEach(b=>b.onclick=()=>!busy&&run(0,b.dataset.f));
+$("brec").onclick=recover;
+drawLane();drawInsp();counters();
+
+// ---- health-check walkthrough ----
+const HS=[
+ {n:"Trigger",h:"The schedule",b:"Scheduled run starts healthcheck.sh",d:"Same checks the team used to screenshot by hand, in the same order."},
+ {n:"EC2 hosts",h:"Hosts",b:"4 / 4 Ab Initio hosts running",d:"Disk and memory under threshold on every host."},
+ {n:"Control Center",h:"Overnight jobs",b:"All overnight jobs completed",d:"No failed or late jobs in Control Center."},
+ {n:"Datadog",h:"Monitors",b:"No monitors in alert",d:"Latest datapoint 2 minutes old.",
+  sb:"Latest datapoint 47 minutes old",sd:"Older than the 15-minute freshness limit, so this check is marked stale, not green."},
+ {n:"CloudWatch",h:"Latency dashboard",b:"Latency within threshold",d:"Read from the same CloudWatch dashboard the team screenshots."},
+ {n:"Post",h:"Teams message",b:"",d:""}
+];
+let hi=0,stale=false,htimer=null;
+function drawH(){
+  $("hsteps").innerHTML=HS.map((s,i)=>{const w=stale&&i>=3&&i<=hi&&(i==3||i==5);return `<li class="${i==hi?"cur":""} ${i<hi||(i==hi&&i==5)?(w?"warn":"done"):""}"><span>0${i+1}</span>${s.n}<i aria-hidden="true">${i<hi||(i==hi&&i==5)?(w?"!":"✓"):i==hi?"●":"·"}</i></li>`}).join("");
+  const s=HS[hi],w=stale&&hi==3;let body;
+  if(hi==5)body=`<div class="msg">${stale?`<span class="tagw">NEEDS A LOOK</span>Morning health check: Datadog data is 47 min stale. EC2, Control Center and CloudWatch ok.`:`<span class="tagg">ALL GREEN</span>Morning health check: EC2 4/4 · Control Center ok · Datadog ok · CloudWatch ok.`}</div><p class="d" style="margin-top:12px">${stale?"One stale source turns the whole post amber. Green is only posted when every source is fresh.":"Posted once, in words the whole team can read."}</p>`;
+  else body=`<p class="bigl ${w?"w":""}">${esc(w?s.sb:s.b)}</p><p class="d">${esc(w?s.sd:s.d)}</p>`;
+  $("hart").innerHTML=`<div class="r lab"><span>Step 0${hi+1} / 06 · ${esc(s.n)}</span><span>${stale?"Stale metric injected":"Fixture"}</span></div><h4>${esc(s.h)}</h4>${body}`;
+}
+const hstop=()=>{clearInterval(htimer);htimer=null;$("hrun").textContent="Run trace"};
+const hnext=()=>{if(hi<5){hi++;drawH();hi<5?sfx.tick():stale?sfx.warn():sfx.ok()}};
+$("hstep").onclick=()=>{hstop();hnext()};
+$("hreset").onclick=()=>{hstop();hi=0;drawH()};
+$("hrun").onclick=()=>{if(htimer)return hstop();if(hi==5)hi=0;drawH();$("hrun").textContent="Pause";htimer=setInterval(()=>{hnext();if(hi==5)hstop()},900)};
+$("hstale").onclick=e=>{stale=!stale;e.currentTarget.setAttribute("aria-pressed",stale);drawH()};
+drawH();
+
+// ---- capabilities ----
+const C=[["ETL & orchestration","Ab Initio GDE · Control Center · Metadata Hub · Technical Repository · Auth Gateway"],["Cloud","AWS EC2 · S3 · Redshift · CloudWatch · Google Cloud · Azure"],["SQL & warehousing","SQL · PostgreSQL · Redshift · Snowflake"],["Scripting & automation","Shell · Python · Ansible"],["Monitoring","Datadog · CloudWatch · Grafana"],["Reporting & front end","Power BI · React"],["Learning, as familiarity","Docker · Kubernetes · Terraform · CI/CD · LLM APIs"]];
+$("caps").innerHTML=C.map(([a,b],i)=>`<div class="cap"><span>0${i+1}</span><b>${a}</b><p>${b}</p></div>`).join("");
+
+// ---- shell explainer ----
+const LOG=["2026-12-10 01:14:22 INFO  job started","2026-12-10 01:15:03 ERROR s3 file missing","2026-12-10 02:40:11 ERROR count mismatch","2026-12-10 02:58:47 ERROR count mismatch","2026-12-10 03:05:10 INFO  job done"];
+const FILES=["/data/landing/sales_1201.dat  340M  9 days","/data/landing/sales_1208.dat  330M  2 days","/data/landing/cust_1130.dat    40M 10 days","/data/landing/ref.csv           2M 30 days","/data/landing/sales_1125.dat  310M 15 days"];
+const X=[
+ {pipe:1,start:["app.log:",...LOG],seg:[
+  ["grep ERROR app.log","Keeps only the lines that contain ERROR.",LOG.filter(l=>l.includes("ERROR"))],
+  ["awk '{print substr($2,1,2)}'","Takes the second field (the time) and prints its first two characters: the hour.",["01","02","02"]],
+  ["sort","Puts equal hours next to each other, which uniq needs.",["01","02","02"]],
+  ["uniq -c","Collapses repeated lines and counts them.",["      1 01","      2 02"]],
+  ["sort -rn","Sorts by that count, biggest first. The worst hour is on top.",["      2 02","      1 01"]]]},
+ {pipe:0,start:FILES,seg:[
+  ["find /data/landing","Walks the landing folder and lists everything in it.",FILES],
+  ["-name '*.dat'","Keeps only data files.",FILES.filter(f=>f.includes(".dat"))],
+  ["-mtime +7","Keeps files last changed more than 7 days ago.",[FILES[0],FILES[2],FILES[4]]],
+  ["-size +100M","Keeps files bigger than 100 MB.",[FILES[0],FILES[4]]],
+  ["-exec ls -lh {} +","Runs ls -lh once on everything left, for sizes and dates you can read.",["-rw-r--r-- 1 etl etl 340M Dec  1 sales_1201.dat","-rw-r--r-- 1 etl etl 310M Nov 25 sales_1125.dat"]]]}
+];
+let ci=0,si=0;
+function drawCmd(){const c=X[ci];$("cmd").innerHTML=c.seg.map((s,i)=>`${i&&c.pipe?'<span class="pipe" aria-hidden="true">|</span>':""}<button type="button" aria-pressed="${i==si}" data-i="${i}">${esc(s[0])}</button>`).join("");
+  $("tin").textContent=(si?c.seg[si-1][2]:c.start).join("\n");$("tout").textContent=c.seg[si][2].join("\n");$("tdoes").textContent=c.seg[si][1]}
+$("cmd").onclick=e=>{const b=e.target.closest("button");if(!b)return;si=+b.dataset.i;drawCmd();$("cmd").querySelector(`[data-i="${si}"]`).focus()};
+$("cmdsel").onchange=e=>{ci=+e.target.value;si=0;drawCmd()};
+drawCmd();
+
+// ---- live experiments ----
+// [name, url, tag, preview image in assets/previews/]
+const L=[["Open-source index","https://oss.ayazmirza54.in","Live","oss"],["WebGold","https://webgold.ayazmirza54.in","Live","webgold"],["Writing on DEV","https://dev.to/ayazmirza54","DEV","devto"]];
+const CURL="curl -sL ayazmirza54.in/dev"; // a terminal card: made for a shell, so it's copied rather than opened
+$("live").innerHTML=L.map(([n,u,t,pv])=>`<li><a href="${u}" rel="noopener" data-peek="${pv}"><b>${esc(n)}</b><span>${t} ↗</span></a></li>`).join("")+
+  `<li><button type="button" id="curl"><b>Terminal card · <code>${CURL}</code></b><span id="curlst">Copy command</span></button></li>`;
+$("curl").onclick=async()=>{try{await navigator.clipboard.writeText(CURL);$("curlst").textContent="Copied";sfx.copy()}catch{$("curlst").textContent="Copy failed"}setTimeout(()=>$("curlst").textContent="Copy command",2000)};
+
+// ---- hover / keyboard-focus preview for project links ----
+const peek=$("peek"),pimg=peek.querySelector("img"),fine=matchMedia("(hover:hover) and (pointer:fine)");
+let peekFor=null;
+const hidePeek=()=>{peekFor=null;peek.classList.remove("on");peek.hidden=true};
+function showPeek(a){
+  peekFor=a;const src="assets/previews/"+a.dataset.peek+".webp";
+  if(!pimg.src.endsWith(src))pimg.src=src;
+  $("peekh").textContent=new URL(a.href).host+new URL(a.href).pathname.replace(/\/$/,"");
+  peek.hidden=false;
+  const r=a.getBoundingClientRect(),w=peek.offsetWidth,h=peek.offsetHeight,g=10;
+  const below=r.bottom+g+h<=innerHeight;
+  peek.style.left=Math.max(g,Math.min(r.left,innerWidth-w-g))+"px";
+  peek.style.top=(below?r.bottom+g:Math.max(g,r.top-g-h))+"px";
+  requestAnimationFrame(()=>peekFor==a&&peek.classList.add("on"));sfx.peek();
+}
+document.addEventListener("pointerover",e=>{const a=e.target.closest("a[data-peek]");if(a&&e.pointerType=="mouse"&&fine.matches&&a!=peekFor)showPeek(a)});
+document.addEventListener("pointerout",e=>{const a=e.target.closest("a[data-peek]");if(a&&!a.contains(e.relatedTarget))hidePeek()});
+document.addEventListener("focusin",e=>{const a=e.target.closest("a[data-peek]");if(a&&a.matches(":focus-visible"))showPeek(a)});
+document.addEventListener("focusout",e=>{if(e.target.closest("a[data-peek]"))hidePeek()});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&peekFor)hidePeek()});
+addEventListener("scroll",()=>peekFor&&hidePeek(),{passive:true});
+
+// ---- config: résumé, email ----
+if(RESUME_URL)document.querySelectorAll(".resume").forEach(a=>{a.href=RESUME_URL;a.target="_blank";a.rel="noopener";a.hidden=false});
+if(EMAIL){$("mailbox").hidden=false;$("mailto").textContent=EMAIL;$("mailto").href="mailto:"+EMAIL;
+  $("fmail").innerHTML=`<a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a>`;
+  $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(EMAIL);$("copied").textContent="Copied";sfx.copy()}catch{$("copied").textContent="Select the address above"}}}
+
+// ---- dark by default; light on request, remembered per browser ----
+const root=document.documentElement,mode=$("mode");
+const setMode=m=>{root.dataset.mode=m;mode.textContent=m=="light"?"Dark":"Light";mode.setAttribute("aria-label",`Switch to ${m=="light"?"dark":"light"} mode`)};
+try{setMode(localStorage.getItem("mode")||"dark")}catch{setMode("dark")}
+mode.onclick=()=>{const m=root.dataset.mode=="light"?"dark":"light";setMode(m);sfx.toggle(m=="light");try{localStorage.setItem("mode",m)}catch{}};
+
+// ---- clock, menu, current section ----
+const tick=()=>$("clock").textContent=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kolkata"}).format(new Date());tick();setInterval(tick,30000);
+const nav=$("nav"),mb=$("menu");
+mb.onclick=()=>{const o=nav.classList.toggle("open");mb.setAttribute("aria-expanded",o)};
+nav.onclick=e=>{if(e.target.closest("a")){nav.classList.remove("open");mb.setAttribute("aria-expanded",false)}};
+const links=[...nav.querySelectorAll("a")];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.setAttribute("aria-current",a.hash=="#"+e.target.id))}),{rootMargin:"-40% 0px -55% 0px"});
+links.forEach(a=>{const s=document.querySelector(a.hash);if(s)io.observe(s)});
+}
