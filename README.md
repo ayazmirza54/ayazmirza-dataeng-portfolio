@@ -20,7 +20,6 @@ tests/smoke.py        end-to-end check, run with the real headers
 - **Add a project link with a preview:** put a 640x400 screenshot in `assets/previews/<name>.webp`, then add `"<name>"` as the last item of the link in `W` (selected work) or `L` (live experiments) in `assets/app.js`.
 - **Sounds** are synthesized in `assets/app.js` (search `sfx`): each one is a few lines of tones and noise, so tweak pitch (`f`), length (`d`) and volume (`g`) there. Off by default; the speaker button turns them on and the choice is remembered.
 - **Diagrams** are defined as boxes and edges in `assets/app.js` (the `d:{...}` blocks). The page draws them as plain SVG first, then upgrades them to React Flow once idle. Node icons are picked from each label by the `RULES` list in `build/flow.src.js`; after changing that file, rebuild with `python3 build/icons.py <lucide-static>/icons`.
-- **ASCII backdrop:** the pieces are placed on a 150x58 canvas in `build/ascii.py`; edit them there and run `python3 build/ascii.py` to rewrite the `<pre class="ascii">` block in index.html (needs `pip install pyfiglet`). Its look (opacity, fade, hidden under 700px) is the `.ascii` CSS.
 - **The inline `<script>` in `<head>`** has its hash in the CSP in `vercel.json`. If you edit that script, update the hash, or the browser will block it. Everything else lives in `assets/app.js`, which the CSP allows as-is.
 
 ## Test and deploy
