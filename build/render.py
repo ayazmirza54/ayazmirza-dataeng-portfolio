@@ -1,5 +1,5 @@
 # Renders the share card (og.png) and apple-touch-icon.png. Run: python3 build/render.py [chrome path]
-# 1. screenshots the site itself, desktop and phone, dark mode, diagrams loaded -> build/shots/
+# 1. screenshots the site itself, desktop and phone, light mode, diagrams loaded -> build/shots/
 # 2. drops them into the device frames in build/og.html and screenshots that at 1200x630
 import pathlib, sys
 from playwright.sync_api import sync_playwright
@@ -16,6 +16,7 @@ with sync_playwright() as p:
     site = (root / "index.html").as_uri()
     for name, w, h, scale in [("desktop", 1440, 900, 1), ("mobile", 390, 830, 2)]:
         pg = b.new_page(viewport={"width": w, "height": h}, device_scale_factor=scale)
+        pg.add_init_script("localStorage.setItem('mode', 'light')")  # the page reads this before first paint
         pg.goto(site)
         pg.wait_for_function("document.documentElement.classList.contains('flows')", timeout=20000)
         pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(700)
