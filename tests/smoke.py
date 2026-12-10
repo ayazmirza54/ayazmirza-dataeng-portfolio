@@ -37,6 +37,7 @@ with sync_playwright() as p:
         assert pg.evaluate("document.documentElement.scrollWidth") <= w, f"{name}: horizontal overflow"
         assert pg.locator(".study").count() == 4
         assert pg.evaluate("document.fonts.check('16px Inter') && document.fonts.check('40px \"Instrument Serif\"')"), "fonts"
+        assert pg.evaluate("[...document.fonts].some(f => f.family.includes('OpenMono') && f.status == 'loaded')"), "mono font not loaded"
         if name == "desktop":
             # sound on for the rest of the run, so every sound hook executes
             pg.click("#snd"); assert pg.get_attribute("#snd", "aria-pressed") == "true"

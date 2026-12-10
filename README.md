@@ -5,7 +5,7 @@ Static site: no build step, no framework. Deployed on Vercel (project `ayaz-data
 ```
 index.html            page markup and styles
 assets/app.js         all behaviour (labs, stepper, link previews); email and résumé config at the top
-assets/fonts/         self-hosted fonts (no Google Fonts request)
+assets/fonts/         self-hosted fonts: Instrument Serif, Inter, OpenMono Kinky (subset, OFL)
 assets/previews/      screenshots shown when hovering project links (640x400 .webp)
 vercel.json           security headers (CSP), caching, redirects
 404.html, robots.txt, sitemap.xml, llms.txt, og.png, favicon.svg, apple-touch-icon.png
