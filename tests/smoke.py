@@ -36,8 +36,9 @@ with sync_playwright() as p:
         pg.goto(url); pg.wait_for_load_state("networkidle")
         assert pg.evaluate("document.documentElement.scrollWidth") <= w, f"{name}: horizontal overflow"
         assert pg.locator(".study").count() == 4
-        assert pg.evaluate("document.fonts.check('16px Inter') && document.fonts.check('40px \"Instrument Serif\"')"), "fonts"
         assert pg.evaluate("[...document.fonts].some(f => f.family.includes('OpenMono') && f.status == 'loaded')"), "mono font not loaded"
+        # one family everywhere: headings and body included
+        assert pg.evaluate("['body','h1','h2','.study h3','.btn','.lede'].every(q => getComputedStyle(document.querySelector(q)).fontFamily.startsWith('\"OpenMono Kinky\"'))"), "a non-mono font is in use"
         if name == "desktop":
             # sound on for the rest of the run, so every sound hook executes
             pg.click("#snd"); assert pg.get_attribute("#snd", "aria-pressed") == "true"
