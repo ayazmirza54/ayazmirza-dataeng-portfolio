@@ -15,40 +15,37 @@
 <meta property="og:url" content="https://ayazmirza.dev/">
 <meta property="og:title" content="Ayaz Mirza · Data Engineer">
 <meta property="og:description" content="I build data pipelines, and the checks that make them hold. Ab Initio, AWS, GCP, SQL, shell.">
-<!-- Share card: on the project's own Vercel address, which keeps serving this site whichever custom domain points here -->
-<meta property="og:image" content="https://ayazmirza-dataeng-portfolio.vercel.app/og.png">
-<meta property="og:image:secure_url" content="https://ayazmirza-dataeng-portfolio.vercel.app/og.png">
+<!-- Share card (build/og.html, rendered by build/render.py) served from the public GitHub repo, so link crawlers can fetch it
+     whatever Vercel protection or domain the site sits behind. Regenerate og.png and push to main to update it. -->
+<meta property="og:image" content="https://raw.githubusercontent.com/ayazmirza54/ayazmirza-dataeng-portfolio/main/og.png">
+<meta property="og:image:secure_url" content="https://raw.githubusercontent.com/ayazmirza54/ayazmirza-dataeng-portfolio/main/og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Ayaz Mirza, Data Engineer: I build data pipelines. I make them hold.">
+<meta property="og:image:alt" content="Ayaz Mirza, Data Engineer: I build data pipelines. I make them hold. The portfolio shown on a laptop and a phone.">
 <meta property="profile:first_name" content="Ayaz">
 <meta property="profile:last_name" content="Mirza">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@ayazmirza54">
 <meta name="twitter:creator" content="@ayazmirza54">
-<meta name="twitter:image" content="https://ayazmirza-dataeng-portfolio.vercel.app/og.png">
-<meta name="twitter:image:alt" content="Ayaz Mirza, Data Engineer: I build data pipelines. I make them hold.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/ayazmirza54/ayazmirza-dataeng-portfolio/main/og.png">
+<meta name="twitter:image:alt" content="Ayaz Mirza, Data Engineer: I build data pipelines. I make them hold. The portfolio shown on a laptop and a phone.">
 <meta name="theme-color" content="#0f100d">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/openmono-kinky-regular.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Ayaz Mirza","url":"https://ayazmirza.dev/","jobTitle":"Data Engineer","worksFor":{"@type":"Organization","name":"Wipro Limited"},"address":{"@type":"PostalAddress","addressLocality":"Lucknow","addressCountry":"IN"},"knowsAbout":["Ab Initio","ETL","AWS","Google Cloud","Amazon Redshift","SQL","Shell scripting","Ansible"],"alumniOf":"Azad Institute","sameAs":["https://github.com/ayazmirza54","https://www.linkedin.com/in/ayazmirza54","https://x.com/ayazmirza54","https://dev.to/ayazmirza54"]}</script>
 <style>
 @font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/instrument-serif-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/instrument-serif-latin-400-italic.woff2) format("woff2")}
-@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/inter-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(assets/fonts/inter-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(assets/fonts/inter-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"OpenMono Kinky";font-style:normal;font-weight:400 500;font-display:swap;src:url(assets/fonts/openmono-kinky-regular.woff2) format("woff2")}
+@font-face{font-family:"OpenMono Kinky";font-style:normal;font-weight:400 700;font-display:swap;src:url(assets/fonts/openmono-kinky-regular.woff2) format("woff2")}
 </style>
 <style>
 /* VOICE: an engineer's field notes; plain, specific, first person.
    IDEA: a printed technical monograph: numbered sections, figures, plates and lab benches.
    PICTURE: line-drawn flow plates (approach, work), dark lab panels you can run.
-   COLOUR and TYPE: night ink #0f100d, paper text #ecebe2, one sage green #7fc4a6 (light mode keeps the cream and deep green); Instrument Serif + Inter + OpenMono Kinky.
+   COLOUR and TYPE: night ink #0f100d, paper text #ecebe2, one sage green #7fc4a6 (light mode keeps the cream and deep green); Instrument Serif headings, OpenMono Kinky for everything else.
    LAYOUT: 1180px column, ruled section heads, text left / figure right, stacks under 900px. */
 :root{color-scheme:dark;--bg:#0f100d;--bg2:#17180f;--ink:#ecebe2;--body:#c4c3b8;--mute:#8e8e82;--mute2:#6b6b62;--line:#26271f;--line2:#3a3b31;--acc:#7fc4a6;--accs:rgba(127,196,166,.1);--box:#1b1c16;--boxhl:#1f3a2f;--dark:#080906;--dark2:#2c2d24;--red:#ff8a7a}
 :root[data-mode=light]{color-scheme:light;--bg:#fbfbf8;--bg2:#f2f1ea;--ink:#141413;--body:#3a3a34;--mute:#6b6b62;--mute2:#8e8e82;--line:#e8e7dc;--line2:#cbcac0;--acc:#0e5c4a;--accs:rgba(14,92,74,.08);--box:#fff;--boxhl:#e3ece8;--dark:#14150f;--dark2:#2c2d24;--red:#b42318}
@@ -56,7 +53,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "OpenMono Kinky",ui-monospace,monospace;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;margin:0;text-wrap:balance}
 h2{font-size:clamp(40px,5.2vw,64px);line-height:1;letter-spacing:-.02em}
 p{margin:0}a{color:inherit}
@@ -65,7 +62,7 @@ p{margin:0}a{color:inherit}
 .acc{color:var(--acc)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 clamp(18px,3.5vw,40px)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:500 15px Inter,sans-serif;text-decoration:none;cursor:pointer;border-radius:2px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:500 15px "OpenMono Kinky",monospace;text-decoration:none;cursor:pointer;border-radius:2px}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
 .ul{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;font-weight:500}
 .shead{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:18px 0 0;margin-top:clamp(64px,9vw,120px)}
@@ -163,7 +160,7 @@ header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 9
 .facts dd{margin:0;font:12.5px "OpenMono Kinky",monospace}
 .big p{font:400 clamp(24px,2.6vw,32px)/1.22 "Instrument Serif",serif;color:var(--mute);margin-bottom:22px;letter-spacing:-.01em}
 .big p b{font-weight:400;color:var(--ink);display:block}
-.big p.aside{border-left:2px solid var(--line2);padding-left:14px;font:14px/1.6 Inter,sans-serif;color:var(--mute);letter-spacing:0}
+.big p.aside{border-left:2px solid var(--line2);padding-left:14px;font:14px/1.6 "OpenMono Kinky",monospace;color:var(--mute);letter-spacing:0}
 @media(max-width:900px){.about{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="wrap" id="about" aria-labelledby="about-title">
@@ -250,7 +247,7 @@ svg .tick{fill:none;stroke:var(--line2);stroke-width:1.2}
 .pill{font:11px "OpenMono Kinky",monospace;border:1px solid var(--dark2);padding:6px 10px;white-space:nowrap}
 .pill.run{color:#94c4a4}.pill.bad{color:#ff9a8f}.pill.ok{color:#94c4a4}
 .ctrls{display:flex;flex-wrap:wrap;gap:8px;padding:0 22px 22px}
-.lb{min-height:40px;padding:0 14px;border:1px solid var(--dark2);background:transparent;color:#e9e8de;font:500 13.5px Inter,sans-serif;cursor:pointer}
+.lb{min-height:40px;padding:0 14px;border:1px solid var(--dark2);background:transparent;color:#e9e8de;font:500 13.5px "OpenMono Kinky",monospace;cursor:pointer}
 .lb.pri{background:#ecebe2;color:var(--dark);border-color:#ecebe2}
 .lb[disabled]{opacity:.35;cursor:not-allowed}
 .lb[aria-pressed=true]{border-color:#94c4a4;color:#94c4a4}
@@ -385,7 +382,7 @@ svg .tick{fill:none;stroke:var(--line2);stroke-width:1.2}
 .bench+.bench{margin-top:28px}
 .bhead{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap}
 .bhead h3{font-size:26px;margin-top:4px}
-select{font:14px Inter,sans-serif;min-height:42px;padding:0 12px;border:1px solid var(--line2);background:var(--box);color:var(--ink)}
+select{font:14px "OpenMono Kinky",monospace;min-height:42px;padding:0 12px;border:1px solid var(--line2);background:var(--box);color:var(--ink)}
 .cmd{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0;font:14px "OpenMono Kinky",monospace}
 .cmd button{all:unset;cursor:pointer;padding:8px 10px;border:1px solid var(--line2);background:var(--box);color:var(--ink);white-space:pre}
 .cmd button[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}

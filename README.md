@@ -5,13 +5,13 @@ Static site: no build step, no framework. Deployed on Vercel (project `ayaz-data
 ```
 index.html            page markup and styles
 assets/app.js         all behaviour (labs, stepper, link previews); email and résumé config at the top
-assets/fonts/         self-hosted fonts: Instrument Serif, Inter, OpenMono Kinky (subset, OFL)
+assets/fonts/         self-hosted fonts: Instrument Serif for headings, OpenMono Kinky for everything else (subset, OFL)
 assets/previews/      screenshots shown when hovering project links (640x400 .webp)
 vercel.json           security headers (CSP), caching, redirects
 404.html, robots.txt, sitemap.xml, llms.txt, og.png, favicon.svg, apple-touch-icon.png
 assets/flow.js        draws the diagrams with React Flow (built from build/flow.src.js by build/icons.py, which inlines Lucide icons)
 assets/vendor/        React 18, React Flow 11 and its base CSS, unmodified (licenses in LICENSES.txt)
-build/                source for og.png, the touch icon and flow.js
+build/                source for og.png (device frames: devices.css, MIT), the touch icon and flow.js; python3 build/render.py regenerates the images
 tests/smoke.py        end-to-end check, run with the real headers
 ```
 

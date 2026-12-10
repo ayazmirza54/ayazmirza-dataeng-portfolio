@@ -1,35 +1,43 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><style>
+<!-- Share card (1200x630): headline on the left, the live site on a laptop and a phone on the right.
+     Device frames: devices.css by Yan Zhu (MIT), build/vendor/. Screens: build/shots/, made by build/render.py. -->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="vendor/devices.min.css">
+<style>
 @font-face{font-family:"Instrument Serif";src:url(../assets/fonts/instrument-serif-latin-400-normal.woff2)}
 @font-face{font-family:"Instrument Serif";font-style:italic;src:url(../assets/fonts/instrument-serif-latin-400-italic.woff2)}
-@font-face{font-family:Inter;src:url(../assets/fonts/inter-latin-400-normal.woff2)}
-@font-face{font-family:"OpenMono Kinky";font-style:normal;font-weight:400 500;font-display:swap;src:url(../assets/fonts/openmono-kinky-regular.woff2) format("woff2")}
-body{margin:0;width:1200px;height:630px;background:#0f100d;color:#ecebe2;font-family:Inter;position:relative;overflow:hidden}
-.lab{font:20px "OpenMono Kinky";letter-spacing:.06em;text-transform:uppercase;color:#8e8e82}
-.top{position:absolute;left:72px;right:72px;top:56px;display:flex;justify-content:space-between;border-bottom:1px solid #26271f;padding-bottom:18px}
-.top .lab:first-child{display:flex;align-items:center;gap:16px}.top .lab:first-child::before{content:"";width:40px;height:2px;background:#7fc4a6}
-h1{position:absolute;left:72px;top:150px;margin:0;font:400 104px/.98 "Instrument Serif";letter-spacing:-.035em}
+@font-face{font-family:"OpenMono Kinky";font-weight:400 700;src:url(../assets/fonts/openmono-kinky-regular.woff2)}
+body{margin:0;width:1200px;height:630px;color:#ecebe2;font-family:"OpenMono Kinky";position:relative;overflow:hidden;
+  background:radial-gradient(620px 420px at 870px 300px,rgba(127,196,166,.16),transparent 70%),
+             radial-gradient(circle,rgba(142,142,130,.16) 1px,transparent 1.3px) 0 0/22px 22px,#0f100d}
+.lab{font:15px "OpenMono Kinky";letter-spacing:.06em;text-transform:uppercase;color:#8e8e82}
+.kicker{position:absolute;left:64px;top:62px;display:flex;align-items:center;gap:14px}.kicker::before{content:"";width:34px;height:2px;background:#7fc4a6}
+h1{position:absolute;left:64px;top:104px;width:480px;margin:0;font:400 62px/1 "Instrument Serif";letter-spacing:-.03em}
 h1 em{color:#7fc4a6}
-.lede{position:absolute;left:72px;top:380px;width:620px;font-size:25px;line-height:1.5;color:#c4c3b8}
-.foot{position:absolute;left:72px;right:72px;bottom:52px;display:flex;justify-content:space-between;border-top:1px solid #26271f;padding-top:18px}
-.foot .lab b{color:#7fc4a6;font-weight:400}
-svg{position:absolute;right:72px;top:178px}
-.bx{fill:#1b1c16;stroke:#c4c3b8;stroke-width:1.4}.hl{fill:#1f3a2f;stroke:#7fc4a6}
-.bt{font:15px "OpenMono Kinky";fill:#ecebe2;text-anchor:middle;dominant-baseline:central}
-.ed{fill:none;stroke:#7fc4a6;stroke-width:1.4}
+.lede{position:absolute;left:64px;top:262px;width:420px;margin:0;font-size:16px;line-height:1.6;color:#c4c3b8}
+.chips{position:absolute;left:64px;top:378px;width:440px;display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:13px;padding:6px 10px;border:1px solid #3a3b31;background:#17180f;color:#ecebe2;border-radius:4px}
+.chips span.hl{border-color:#7fc4a6;color:#7fc4a6;background:rgba(127,196,166,.08)}
+.foot{position:absolute;left:64px;bottom:56px;display:flex;align-items:center;gap:14px}
+.foot b{font:500 20px "OpenMono Kinky";color:#7fc4a6}
+.foot .dot{width:8px;height:8px;border-radius:50%;background:#7fc4a6;box-shadow:0 0 0 4px rgba(127,196,166,.18)}
+/* devices: scaled from devices.css's native sizes */
+.laptop{position:absolute;left:584px;top:128px;transform:scale(.8);transform-origin:0 0;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))}
+.phone{position:absolute;left:526px;top:276px;transform:scale(.36);transform-origin:0 0;filter:drop-shadow(0 26px 30px rgba(0,0,0,.6))}
+.device-screen{object-fit:cover;object-position:top}
 </style></head><body>
-<div class="top"><span class="lab">Data engineer · Lucknow, IN</span><span class="lab">Ayaz Mirza</span></div>
+<p class="lab kicker">Data engineer · Lucknow, IN</p>
 <h1>I build data pipelines.<br><em>I make them hold.</em></h1>
 <p class="lede">Ab Initio ETL on AWS and GCP for telecom and banking clients, and the checks that keep nightly batches trustworthy.</p>
-<svg width="360" height="300" viewBox="0 0 360 300">
-  <path class="ed" d="M90,40V78"/><path class="ed" d="M270,40V58H200V78"/><path class="ed" d="M180,122V158"/>
-  <path class="ed" d="M180,202V222H90V238"/><path class="ed" d="M180,202V222H270V238"/>
-  <rect class="bx" x="20" y="4" width="140" height="36"/><text class="bt" x="90" y="22">sales.dat</text>
-  <rect class="bx" x="200" y="4" width="140" height="36"/><text class="bt" x="270" y="22">sales.ctl</text>
-  <rect class="bx hl" x="100" y="80" width="160" height="40"/><text class="bt" x="180" y="100">file check</text>
-  <rect class="bx" x="100" y="160" width="160" height="40"/><text class="bt" x="180" y="180">count gate</text>
-  <rect class="bx" x="20" y="240" width="140" height="36"/><text class="bt" x="90" y="258">load</text>
-  <rect class="bx" x="200" y="240" width="140" height="36" style="stroke:#ff8a7a;stroke-dasharray:4 3"/><text class="bt" x="270" y="258">quarantine</text>
-</svg>
-<div class="foot"><span class="lab"><b>ayazmirza.dev</b></span><span class="lab">Ab Initio · AWS · GCP · SQL · Shell</span></div>
+<div class="chips"><span class="hl">Ab Initio</span><span>AWS</span><span>GCP</span><span>SQL</span><span>Shell</span><span class="hl">7 yrs</span></div>
+<div class="foot"><span class="dot"></span><b>ayazmirza.dev</b><span class="lab">Ayaz Mirza</span></div>
+
+<div class="device device-macbook-pro device-spacegray laptop">
+  <div class="device-frame"><img class="device-screen" src="shots/desktop.png" alt=""></div>
+  <div class="device-stripe"></div><div class="device-header"></div><div class="device-sensors"></div><div class="device-btns"></div><div class="device-power"></div>
+</div>
+<div class="device device-iphone-14-pro device-spacegray phone">
+  <div class="device-frame"><img class="device-screen" src="shots/mobile.png" alt=""></div>
+  <div class="device-stripe"></div><div class="device-header"></div><div class="device-sensors"></div><div class="device-btns"></div><div class="device-power"></div>
+</div>
 </body></html>

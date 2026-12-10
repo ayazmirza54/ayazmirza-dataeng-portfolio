@@ -89,6 +89,11 @@ with sync_playwright() as p:
     for path in ["404.html", "robots.txt", "sitemap.xml", "llms.txt", "og.png", "favicon.svg", "apple-touch-icon.png", "AyazMirzaResume.pdf"]:
         assert pg.request.get(url + path).ok, path
     pg.goto(url + "404.html"); assert "No file" in pg.text_content("h1")
+    # share card: 1200x630, and every image tag points at the copy GitHub serves from main
+    pg.goto(url)
+    tags = pg.evaluate("[...document.querySelectorAll('meta[property^=\"og:image\"][content^=\"http\"],meta[name=\"twitter:image\"]')].map(m => m.content)")
+    assert len(tags) == 3 and all(t.endswith("/ayazmirza-dataeng-portfolio/main/og.png") for t in tags), tags
+    assert (root / "og.png").read_bytes()[16:24] == (1200).to_bytes(4, "big") + (630).to_bytes(4, "big"), "og.png is not 1200x630"
     b.close()
 
 srv.shutdown()
