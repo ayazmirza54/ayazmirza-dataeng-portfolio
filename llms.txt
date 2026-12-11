@@ -17,6 +17,11 @@
 - [Open Manuals](https://openmanuals.vercel.app): offline Linux, SQL and AWS references
 - [Open-source index](https://oss.ayazmirza54.in)
 
+## Certifications
+
+- [Google Cloud Associate Cloud Engineer](https://www.credly.com/badges/0feeccc5-597a-4f76-8975-a717592d4ee1/public_url), Dec 2025 to Dec 2028
+- [Google Cloud Partner Specialist: Gemini Agent Development](https://www.credly.com/badges/70568b01-d8b0-4b96-a649-4593790a60ad/public_url), Advanced, Aug 2026 to Feb 2027
+
 ## Contact
 
 - Email: ayazmirza54@gmail.com

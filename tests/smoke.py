@@ -43,6 +43,9 @@ with sync_playwright() as p:
             pg.click("#snd"); assert pg.get_attribute("#snd", "aria-pressed") == "true"
             assert pg.locator("#mailbox").is_visible() and pg.locator("#contact .resume").is_visible(), "email/résumé hidden"
         assert pg.locator("#live li").count() == 4 and pg.locator("#curl").count() == 1
+        # achievements: both credentials, each with a Credly verify link
+        assert pg.locator("#achievements .cert").count() == 2
+        assert pg.locator('#achievements a[href^="https://www.credly.com/badges/"]').count() == 2
 
         # diagrams upgrade from SVG to React Flow: every node and edge drawn, no label cut off
         wait(pg, "document.documentElement.classList.contains('flows') && document.querySelectorAll('.study .react-flow__node').length == 20")
