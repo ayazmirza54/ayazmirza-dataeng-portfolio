@@ -260,6 +260,23 @@ if(EMAIL){$("mailbox").hidden=false;$("mailto").textContent=EMAIL;$("mailto").hr
   $("fmail").innerHTML=`<a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a>`;
   $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(EMAIL);$("copied").textContent="Copied";sfx.copy()}catch{$("copied").textContent="Select the address above"}}}
 
+// ---- engineering impact: every figure comes from each card's data-runs (per month) × data-min ----
+{
+  const cards=[...document.querySelectorAll("#impact .imp[data-runs]")],fmt=n=>Math.round(n).toLocaleString("en-IN");
+  const hrs=cards.map(c=>c.dataset.runs*c.dataset.min*12/60),total=hrs.reduce((a,b)=>a+b,0);
+  cards.forEach((c,i)=>c.querySelector(".hv").textContent="≈ "+fmt(hrs[i]));
+  $("impdays").textContent=fmt(total/8);
+  const shade=i=>`opacity:${(1-i*.15).toFixed(2)}`;
+  $("impbar").innerHTML=hrs.map((h,i)=>`<span style="${shade(i)}" data-g="${h}"></span>`).join("");
+  $("impkey").innerHTML=cards.map((c,i)=>`<li><i style="${shade(i)}"></i>${esc(c.querySelector("h3").textContent)} · ${fmt(hrs[i])} h</li>`).join("");
+  const show=()=>{
+    document.querySelectorAll("#impbar span").forEach(b=>b.style.flexGrow=b.dataset.g);
+    const t0=performance.now(),f=t=>{const k=still.matches?1:Math.min(1,(t-t0)/1100);$("imptotal").textContent="≈ "+fmt(total*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)};
+    requestAnimationFrame(f);
+  };
+  new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){show();o.disconnect()}},{threshold:.3}).observe($("impact"));
+}
+
 // ---- diagrams: once the page is idle, load React Flow and upgrade the SVG plates (assets/flow.js); the SVGs are the fallback ----
 (window.requestIdleCallback||(f=>setTimeout(f,200)))(()=>{
   const css=document.createElement("link");css.rel="stylesheet";css.href="assets/vendor/reactflow.css";document.head.prepend(css);
