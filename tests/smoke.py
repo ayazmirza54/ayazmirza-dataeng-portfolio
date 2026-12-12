@@ -30,6 +30,7 @@ with sync_playwright() as p:
     kw = {"executable_path": sys.argv[1]} if len(sys.argv) > 1 else {}
     b = p.chromium.launch(**kw)
     for w, h, name in [(1280, 820, "desktop"), (375, 812, "mobile")]:
+        print("Testing",name,flush=True)
         pg = b.new_page(viewport={"width": w, "height": h})
         pg.on("console", lambda m: m.type in ("error", "assert") and errs.append(m.text))
         pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -43,6 +44,17 @@ with sync_playwright() as p:
             pg.click("#snd"); assert pg.get_attribute("#snd", "aria-pressed") == "true"
             assert pg.locator("#mailbox").is_visible() and pg.locator("#contact .resume").is_visible(), "email/résumé hidden"
         assert pg.locator("#live li").count() == 4 and pg.locator("#curl").count() == 1
+        assert pg.locator("#annual").inner_text() == "≈ 558 hrs"
+        assert pg.locator(".pipeline").evaluate("img=>img.complete && img.naturalWidth>0")
+        if name == "mobile":
+            pg.click("#menu")
+            pg.keyboard.press("Tab")
+            assert pg.evaluate("document.activeElement.hash") == "#about"
+            pg.keyboard.press("Escape")
+            assert pg.locator("#nav").is_hidden() and pg.evaluate("document.activeElement.id") == "menu"
+            pg.click("#menu")
+            pg.click('#nav a[href="#work"]')
+            assert pg.locator("#nav").is_hidden()
         # impact: total and per-card hours are worked out from each card's runs × minutes
         pg.locator("#impact").scroll_into_view_if_needed()
         wait(pg, "document.querySelector('#imptotal').textContent == '≈ 558'")
@@ -53,12 +65,18 @@ with sync_playwright() as p:
         assert pg.locator('#achievements a[href^="https://www.credly.com/badges/"]').count() == 2
 
         # diagrams upgrade from SVG to React Flow: every node and edge drawn, no label cut off
-        wait(pg, "document.documentElement.classList.contains('flows') && document.querySelectorAll('.study .react-flow__node').length == 20")
+        pg.locator("#studies").first.evaluate("el=>el.scrollIntoView({behavior:'instant'})")
+        wait(pg, "document.documentElement.classList.contains('flows') && document.querySelectorAll('.study .react-flow__node').length == 20 && document.querySelectorAll('.study .react-flow__edge').length == 18")
         assert pg.locator("#portrait .react-flow__node").count() == 7 and pg.locator(".study .react-flow__edge").count() == 18
         assert pg.evaluate("[...document.querySelectorAll('.fl')].every(e => e.scrollWidth <= e.clientWidth)"), "diagram label truncated"
         assert pg.locator("svg[data-flow]").count() == 0, "a plate was not upgraded"
 
         # approach stepper, by keyboard
+        pg.focus("#st0")
+        pg.keyboard.press("End")
+        assert pg.evaluate("document.activeElement.id") == "st5"
+        pg.keyboard.press("Home")
+        assert pg.evaluate("document.activeElement.id") == "st0"
         pg.focus("#st0"); pg.keyboard.press("ArrowDown")
         assert pg.text_content("#pname") == "Count gate"
         wait(pg, "document.querySelectorAll('#pfig .react-flow__node').length == 5")  # redrawn plate upgraded too
@@ -92,6 +110,14 @@ with sync_playwright() as p:
             assert pg.locator("#peek").is_hidden()  # no hover on touch, so no previews
         pg.close()
 
+    # Essential routes work even when JavaScript is unavailable.
+    pg = b.new_page(java_script_enabled=False, viewport={"width":320,"height":690})
+    pg.goto(url)
+    assert pg.locator(".fallback a").count() == 4
+    assert pg.locator("#mailto").is_visible() and pg.get_attribute("#mailto","href").startswith("mailto:")
+    assert pg.locator(".ctas .resume").is_visible()
+    assert pg.locator("#nav").is_visible()
+    pg.close()
     # 404 page and static files
     pg = b.new_page()
     for path in ["404.html", "robots.txt", "sitemap.xml", "llms.txt", "og.png", "favicon.svg", "apple-touch-icon.png", "AyazMirzaResume.pdf"]:

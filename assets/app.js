@@ -1,7 +1,7 @@
 {
 // ---- Edit these. Empty values keep the related buttons hidden. ----
 const EMAIL = "ayazmirza54@gmail.com";
-const RESUME_URL = "/AyazMirzaResume.pdf";
+const RESUME_URL = "AyazMirzaResume.pdf";
 const PHOTO_URL = "";   // e.g. "/photo.jpg" (shown in black and white, like a printed plate)
 
 const $=id=>document.getElementById(id);
@@ -47,19 +47,21 @@ document.addEventListener("keydown",e=>{if(!e.repeat&&["Tab","ArrowUp","ArrowDow
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 
 // ---- line-drawn plates: boxes [x,y,w,label,kind] and edges [from,to] ----
+let plateId=0;
 function plate(d,h=230){
+  const marker="ar"+(++plateId);
   const H=36,B=d.b.map(([x,y,w,t,k])=>({x,y,w,t,k}));
   const e=d.e.map(([i,j])=>{const a=B[i],c=B[j],ay=a.y+H/2,cy=c.y+H/2;
     if(c.x>=a.x+a.w){const x1=a.x+a.w,x2=c.x,m=(x1+x2)/2;return `M${x1},${ay}H${m}V${cy}H${x2-3}`}
     if(c.x+c.w<=a.x){const x1=a.x,x2=c.x+c.w,m=(x1+x2)/2;return `M${x1},${ay}H${m}V${cy}H${x2+3}`}
     const down=c.y>a.y,x1=a.x+a.w/2,y1=down?a.y+H:a.y,x2=c.x+c.w/2,y2=down?c.y:c.y+H,m=(y1+y2)/2;return `M${x1},${y1}V${m}H${x2}V${down?y2-3:y2+3}`});
   const t=[[12,12,1,1],[548,12,-1,1],[12,h-12,1,-1],[548,h-12,-1,-1]].map(([x,y,sx,sy])=>`<path class="tick" d="M${x},${y+10*sy}V${y}H${x+10*sx}"/>`).join("");
-  return `<svg viewBox="0 0 560 ${h}" role="img" aria-label="${esc(d.alt)}" data-flow="${esc(JSON.stringify({b:d.b,e:d.e,h}))}"><defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" style="fill:var(--acc)"/></marker></defs>${t}
-  ${e.map(p=>`<path class="ed" pathLength="1" d="${p}" marker-end="url(#ar)"/>`).join("")}
+  return `<svg viewBox="0 0 560 ${h}" role="img" aria-label="${esc(d.alt)}" data-flow="${esc(JSON.stringify({b:d.b,e:d.e,h}))}"><defs><marker id="${marker}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" style="fill:var(--acc)"/></marker></defs>${t}
+  ${e.map(p=>`<path class="ed" pathLength="1" d="${p}" marker-end="url(#${marker})"/>`).join("")}
   ${B.map(b=>`<rect class="bx ${b.k||""}" x="${b.x}" y="${b.y}" width="${b.w}" height="${H}"/><text class="bt" x="${b.x+b.w/2}" y="${b.y+H/2}">${esc(b.t)}</text>`).join("")}</svg>`;
 }
 
-// ---- hero figure: photo if given, otherwise the career graph ----
+// ---- about figure: photo if given, otherwise the career graph ----
 if(PHOTO_URL){$("portrait").innerHTML=`<img src="${esc(PHOTO_URL)}" alt="Portrait of Ayaz Mirza">`;$("figcap").textContent="Fig. 01 — Portrait"}
 else $("portrait").innerHTML=plate({alt:"Career as a job graph: Lucknow 2013, B.Tech 2015 to 2019, Wipro from 2019, telecom and banking clients, Senior Consultant now.",
   b:[[170,40,220,"2013 · Lucknow"],[170,120,220,"2015–19 · B.Tech CS"],[170,200,220,"2019 · Wipro","hl"],[40,290,200,"telecom client"],[320,290,200,"banking client"],[150,380,260,"now · Sr Consultant","hl"],[150,460,260,"next role →"]],
@@ -90,28 +92,28 @@ $("stages").innerHTML=A.map((a,i)=>`<button role="tab" id="st${i}" aria-controls
 const tabs=[...document.querySelectorAll("#stages button")];
 const showStage=i=>{const a=A[i];tabs.forEach((t,j)=>{t.setAttribute("aria-selected",j==i);t.tabIndex=j==i?0:-1;t.querySelector("i").textContent=j==i?"→":"·"});
   $("stagepanel").setAttribute("aria-labelledby","st"+i);$("pnum").textContent=`Plate 0${i+1} / 06`;$("pname").textContent=a.p;$("pfig").innerHTML=plate(a.d);$("pcl").textContent=a.cl;$("pcr").textContent=a.cr;$("ptext").textContent=a.t};
-tabs.forEach((t,i)=>{t.onclick=()=>showStage(i);t.onkeydown=e=>{const k={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();const n=(i+k+6)%6;showStage(n);tabs[n].focus()}}});
+tabs.forEach((t,i)=>{t.onclick=()=>showStage(i);t.onkeydown=e=>{const k={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(k||e.key==="Home"||e.key==="End"){e.preventDefault();const n=k?(i+k+tabs.length)%tabs.length:e.key==="Home"?0:tabs.length-1;showStage(n);tabs[n].focus()}}});
 showStage(0);
 
 // ---- selected work ----
 const W=[
  {k:"ETL engine · open source · 2026",n:"Openitio",s:"An open ETL workbench, shaped like the enterprise tools I use every day.",
-  p:"Seven years of Ab Initio taught me what a serious ETL platform is made of: a graphical designer, a parallel engine, a metadata repository and a control center. Openitio is my own open-source take on that shape. You draw a graph on an Excalidraw canvas; a pure-Python engine runs it with partition parallelism and multifile datasets; and a failed job recovers from its checkpoints by rerunning only the partition that broke. It's an independent build: no Ab Initio code, formats or binaries.",
+  p:"I wanted to see how much of an enterprise ETL workflow I could build from scratch. In Openitio, you draw a graph on an Excalidraw canvas. A Python engine runs partitions in parallel and saves checkpoints so a failed job only reruns the affected partition. I built it independently, without Ab Initio code, formats or binaries.",
   st:"Python (standard-library engine) · FastAPI · React · TypeScript · SQLite · Docker",l:[["Source on GitHub","https://github.com/ayazmirza54/openitio","openitio"]],
   ft:"Architecture",fc:"Designer → engine → multifile datasets, with the repository and control center alongside",note:["Inside","22 components, checkpoint/restart recovery, a job control center and the openco CLI."],
   d:{alt:"The graphical designer submits graphs to the OpenCo engine, which writes multifile datasets and records versions and checkpoints in the metadata repository under the control center.",b:[[20,95,120,"OpenGDE"],[190,95,150,"OpenCo engine","hl"],[400,30,140,"MFS · 4 parts"],[400,95,140,"OpenEME repo"],[400,160,140,"OpenControl"]],e:[[0,1],[1,2],[1,3],[1,4]]}},
  {k:"AI ops · pipeline triage · 2026",n:"Night Watch",s:"Overnight pipeline failures, triaged before the morning call.",
-  p:"When a nightly job fails, Night Watch gathers the last log lines, recent runs and the runbook, and asks a Gemini model to classify the failure. The model never gets the final say: plain code scores its evidence, auto-fixes only safe, low-risk cases, and sends anything uncertain to the on-call engineer, who can approve by voice in Hindi or English. Every decision lands in a hash-chained audit log. All jobs and logs in the demo are synthetic.",
+  p:"Night Watch sends recent runs, logs and a runbook to Gemini for triage. Code checks the evidence and allows only low-risk fixes. The on-call engineer can approve other actions by voice in Hindi or English. A hash-chained log records each decision. The demo uses synthetic jobs and logs.",
   st:"Next.js · FastAPI · Gemini Live API · Postgres (Neon) · Cloud Run",l:[["Live demo","https://factory-os-night-watch.vercel.app","night-watch"],["Source","https://github.com/ayazmirza54/factory-os-the-night-watch"]],
   ft:"Decision flow",fc:"Alert → triage → deterministic gate → auto-fix, voice approval or escalation",note:["Safety","No action runs on model text alone: a code gate sets the tier, and a voice approval needs a spoken confirm phrase."],
   d:{alt:"An alert goes to model triage, then a deterministic gate that either auto-fixes, asks the on-call engineer, or escalates.",b:[[20,95,100,"alert"],[150,95,110,"triage","hl"],[290,95,90,"gate","hl"],[420,30,120,"auto-fix"],[420,95,120,"on-call"],[420,160,120,"escalate","x"]],e:[[0,1],[1,2],[2,3],[2,4],[2,5]]}},
  {k:"Developer references · live",n:"Open Manuals",s:"Linux, SQL and AWS references that work offline.",
-  p:"Three terminal-styled reference sites behind one address: 8,921 Linux commands; a SQL reference covering 16 database engines, with a dialect-diff tool and an in-browser playground; and the whole Open Guide to AWS with search. No frameworks and no network calls once loaded, so they still work on a locked-down server or from a USB stick.",
+  p:"I gathered 8,921 Linux commands, SQL references for 16 database engines and the Open Guide to AWS in one place. You can compare SQL dialects and test queries in the browser. Once loaded, all three manuals work offline.",
   st:"HTML · JavaScript · zero dependencies · Vercel",l:[["Live site","https://openmanuals.vercel.app","manuals"],["linux.manual","https://linuxmanual.vercel.app","linux-manual"]],
   ft:"Routing",fc:"One gateway, three static manuals, nothing fetched after load",note:["Status","Live at openmanuals.vercel.app."],
   d:{alt:"A gateway routes to the Linux, SQL and AWS manuals, all of which work offline.",b:[[20,95,140,"gateway"],[230,30,150,"/linux"],[230,95,150,"/sql","hl"],[230,160,150,"/aws"],[430,95,110,"offline"]],e:[[0,1],[0,2],[0,3],[1,4],[2,4],[3,4]]}},
  {k:"Desktop tool · open source",n:"Echofy",s:"Voice dictation that stays on your machine.",
-  p:"Hold a key, speak, release: Echofy transcribes locally with Whisper and types the text into whatever window has focus. It sends real keystrokes, so it also works inside Remote Desktop sessions, which is where most of my working day happens. No cloud and no API key; it ships as one Windows .exe, released by GitHub Actions.",
+  p:"Hold a key to speak and release it to type. Whisper transcribes the audio locally. Echofy sends keystrokes to the active window, so I can dictate inside Remote Desktop sessions. The Windows app ships as a single executable and works without an API key.",
   st:"Python · faster-whisper · Windows · GitHub Actions",l:[["Download and source","https://github.com/ayazmirza54/echofy","echofy"]],
   ft:"Data flow",fc:"Hotkey → microphone → local Whisper → keystrokes, over RDP too",note:["Status","v0.1.0 released."],
   d:{alt:"Holding the hotkey records the microphone, Whisper transcribes locally, and the text is typed as keystrokes.",b:[[20,95,100,"hotkey"],[160,95,110,"mic"],[300,95,120,"whisper","hl"],[450,95,90,"type"]],e:[[0,1],[1,2],[2,3]]}}
@@ -137,7 +139,17 @@ const F={late:{at:2,gate:"Blocked",msg:"sales.dat landed, sales.ctl missing. Dow
  region:{at:5,gate:"Blocked",msg:"Primary region unreachable. Partition swap not attempted.",fix:"",from:5}};
 let just=-1,st=[],sel=3,busy=false,fault=null,runs=0,rows=0,quar=0,lastErr={};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const drawLane=()=>{$("lane").innerHTML=S.map((s,i)=>`<button class="node ${st[i]||""} ${i==sel?"sel":""} ${i==just?"just":""}" type="button" data-i="${i}" aria-pressed="${i==sel}" aria-label="${s.n}, ${st[i]||"idle"}"><span class="n">0${i+1}</span><b>${s.n}</b><small>${s.s}</small></button>`).join("");just=-1}; // `just` animates one redraw only
+const drawLane=()=>{
+  const focused=document.activeElement.closest("#lane .node")?.dataset.i;
+  $("lane").innerHTML=S.map((s,i)=>`
+    <button class="node ${st[i]||""} ${i==sel?"sel":""} ${i==just?"just":""}"
+      type="button" data-i="${i}" aria-pressed="${i==sel}">
+      <span class="n">0${i+1}</span> <b>${esc(s.n)}</b> <small>${esc(s.s)}</small>
+      <span class="sr">Status ${st[i]||"idle"}</span>
+    </button>`).join("");
+  just=-1;
+  if(focused!==undefined)$("lane").children[focused].focus({preventScroll:true});
+};
 const drawInsp=()=>{const s=S[sel];$("ilab").textContent=`Node inspector / 0${sel+1}`;$("iname").textContent=s.n;$("isub").textContent=s.s;
   $("ikv").innerHTML=[["Contract",s.c],["Check",s.ch],["Last error",lastErr[sel]||"None recorded."],["Owner",s.o]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")};
 const gate=(k,v,cls)=>{$("gatek").textContent="Gate / "+k;$("gatev").textContent=v;const p=$("pill");p.className="pill "+(cls||"");p.textContent="● "+({run:"RUNNING",bad:"BLOCKED",ok:"PASSED"}[cls]||"IDLE")};
@@ -255,7 +267,8 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&peekFor)hidePeek()})
 addEventListener("scroll",()=>peekFor&&hidePeek(),{passive:true});
 
 // ---- config: résumé, email ----
-if(RESUME_URL)document.querySelectorAll(".resume").forEach(a=>{a.href=RESUME_URL;a.target="_blank";a.rel="noopener";a.hidden=false});
+document.querySelectorAll(".resume").forEach(a=>{a.href=RESUME_URL;a.target="_blank";a.rel="noopener";a.hidden=!RESUME_URL});
+$("mailbox").hidden=!EMAIL;
 if(EMAIL){$("mailbox").hidden=false;$("mailto").textContent=EMAIL;$("mailto").href="mailto:"+EMAIL;
   $("fmail").innerHTML=`<a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a>`;
   $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(EMAIL);$("copied").textContent="Copied";sfx.copy()}catch{$("copied").textContent="Select the address above"}}}
@@ -266,6 +279,7 @@ if(EMAIL){$("mailbox").hidden=false;$("mailto").textContent=EMAIL;$("mailto").hr
   const hrs=cards.map(c=>c.dataset.runs*c.dataset.min*12/60),total=hrs.reduce((a,b)=>a+b,0);
   cards.forEach((c,i)=>c.querySelector(".hv").textContent="≈ "+fmt(hrs[i]));
   $("impdays").textContent=fmt(total/8);
+  $("annual").textContent="≈ "+fmt(total)+" hrs";
   const shade=i=>`opacity:${(1-i*.15).toFixed(2)}`;
   $("impbar").innerHTML=hrs.map((h,i)=>`<span style="${shade(i)}" data-g="${h}"></span>`).join("");
   $("impkey").innerHTML=cards.map((c,i)=>`<li><i style="${shade(i)}"></i>${esc(c.querySelector("h3").textContent)} · ${fmt(hrs[i])} h</li>`).join("");
@@ -274,29 +288,63 @@ if(EMAIL){$("mailbox").hidden=false;$("mailto").textContent=EMAIL;$("mailto").hr
     const t0=performance.now(),f=t=>{const k=still.matches?1:Math.min(1,(t-t0)/1100);$("imptotal").textContent="≈ "+fmt(total*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)};
     requestAnimationFrame(f);
   };
-  new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){show();o.disconnect()}},{threshold:.3}).observe($("impact"));
+  new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){show();o.disconnect()}},{threshold:0}).observe($("impbar"));
 }
 
-// ---- diagrams: once the page is idle, load React Flow and upgrade the SVG plates (assets/flow.js); the SVGs are the fallback ----
-(window.requestIdleCallback||(f=>setTimeout(f,200)))(()=>{
+// Keep plain SVGs until the reader reaches a diagram. Respect data saver.
+const flowObserver=new IntersectionObserver((entries,observer)=>{
+  if(!entries.some(entry=>entry.isIntersecting))return;
+  observer.disconnect();
   const css=document.createElement("link");css.rel="stylesheet";css.href="assets/vendor/reactflow.css";document.head.prepend(css);
   ["react.production.min.js","react-dom.production.min.js","reactflow.umd.js","../flow.js"].reduce((p,f)=>p.then(()=>new Promise((ok,no)=>{
     const s=document.createElement("script");s.src="assets/vendor/"+f;s.onload=ok;s.onerror=no;document.head.append(s)})),Promise.resolve())
     .catch(()=>{}); // a failed load just leaves the SVG diagrams in place
-});
+},{rootMargin:"100px 0px"});
+if(!navigator.connection?.saveData){
+  document.querySelectorAll("svg[data-flow]").forEach(svg=>flowObserver.observe(svg.parentElement));
+}
 
 // ---- dark by default; light on request, remembered per browser ----
 const root=document.documentElement,mode=$("mode");
-const setMode=m=>{root.dataset.mode=m;mode.textContent=m=="light"?"Dark":"Light";mode.setAttribute("aria-label",`Switch to ${m=="light"?"dark":"light"} mode`)};
+const setMode=m=>{root.dataset.mode=m;document.querySelector('meta[name="theme-color"]').content=m==="light"?"#fbfbf8":"#0b1112";mode.textContent=m=="light"?"Dark":"Light";mode.setAttribute("aria-label",`Switch to ${m=="light"?"dark":"light"} mode`)};
 try{setMode(localStorage.getItem("mode")||"dark")}catch{setMode("dark")}
 mode.onclick=()=>{const m=root.dataset.mode=="light"?"dark":"light";setMode(m);sfx.toggle(m=="light");try{localStorage.setItem("mode",m)}catch{}};
 
 // ---- clock, menu, current section ----
 const tick=()=>$("clock").textContent=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kolkata"}).format(new Date());tick();setInterval(tick,30000);
 const nav=$("nav"),mb=$("menu");
-mb.onclick=()=>{const o=nav.classList.toggle("open");mb.setAttribute("aria-expanded",o)};
-nav.onclick=e=>{if(e.target.closest("a")){nav.classList.remove("open");mb.setAttribute("aria-expanded",false)}};
+function toggleMenu(open){
+  nav.classList.toggle("open",open);
+  mb.setAttribute("aria-expanded",String(open));
+  mb.textContent=open?"Close":"Menu";
+}
+mb.onclick=()=>toggleMenu(!nav.classList.contains("open"));
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && nav.classList.contains("open")){toggleMenu(false);mb.focus()}
+});
+document.addEventListener("click",e=>{
+  if(!mb.contains(e.target) && nav.classList.contains("open"))toggleMenu(false);
+});
+document.addEventListener("focusin",e=>{
+  if(!nav.contains(e.target)&&e.target!==mb)toggleMenu(false);
+});
+matchMedia("(max-width:1200px)").addEventListener("change",()=>toggleMenu(false));
+
 const links=[...nav.querySelectorAll("a")];
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.setAttribute("aria-current",a.hash=="#"+e.target.id))}),{rootMargin:"-40% 0px -55% 0px"});
-links.forEach(a=>{const s=document.querySelector(a.hash);if(s)io.observe(s)});
+const sections=[...document.querySelectorAll("main section[id]")];
+const groups={data:"approach",automation:"approach",achievements:"experience"};
+let queued=false;
+function highlight(){
+  queued=false;
+  const current=sections.filter(s=>s.getBoundingClientRect().top<=innerHeight*.32).pop();
+  const id=innerHeight+scrollY>=document.documentElement.scrollHeight-2?"contact":current?.id;
+  for(const link of links){
+    if(link.hash==="#"+(groups[id]||id))link.setAttribute("aria-current","true");
+    else link.removeAttribute("aria-current");
+  }
+}
+function updateNav(){if(!queued){queued=true;requestAnimationFrame(highlight)}}
+addEventListener("scroll",updateNav,{passive:true});
+addEventListener("resize",updateNav);
+highlight();
 }
