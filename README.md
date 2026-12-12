@@ -7,7 +7,7 @@ index.html            page markup, fallback content and section styles
 assets/site.css       typography, navigation, hero and responsive layout
 assets/pipeline.svg   ETL illustration with reduced-motion support
 assets/app.js         all behaviour (labs, stepper, link previews); email and résumé config at the top
-assets/fonts/         self-hosted fonts: Instrument Serif for headings, Inter for body text, OpenMono Kinky for technical labels (subset, OFL)
+assets/fonts/         self-hosted fonts: Instrument Serif for headings, OpenMono Kinky for body text and labels (subset, OFL)
 assets/previews/      screenshots shown when hovering project links (640x400 .webp)
 vercel.json           security headers (CSP), caching, redirects
 404.html, robots.txt, sitemap.xml, llms.txt, og.png, favicon.svg, apple-touch-icon.png
