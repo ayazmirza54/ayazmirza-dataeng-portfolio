@@ -46,6 +46,18 @@ with sync_playwright() as p:
         assert pg.locator("#live li").count() == 4 and pg.locator("#curl").count() == 1
         assert pg.locator("#annual").inner_text() == "≈ 558 hrs"
         assert pg.locator(".pipeline").evaluate("img=>img.complete && img.naturalWidth>0")
+        # Check the sample, including keyboard activation and a mid-run mute.
+        pg.focus("#demo-run")
+        pg.keyboard.press("Enter")
+        assert pg.get_attribute("#demo-run","aria-disabled") == "true"
+        if name == "desktop":
+            pg.click("#snd")
+            assert pg.get_attribute("#snd","aria-pressed") == "false"
+        wait(pg, "document.getElementById('demo-state').textContent === 'Loaded 5 rows'")
+        wait(pg, "!document.getElementById('demo-run').hasAttribute('aria-disabled')")
+        assert pg.locator(".pulse-map .lit").count() == 0
+        if name == "desktop":
+            pg.click("#snd")
         if name == "mobile":
             pg.click("#menu")
             pg.keyboard.press("Tab")

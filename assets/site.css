@@ -92,3 +92,41 @@ main .shead{margin-top:90px}
   .bar .logo{font-size:13px}
   .bar .logo b{display:none}
 }
+
+/* Interactive signal path */
+.demo{width:100%;max-width:540px;justify-self:center}
+.diagram{position:relative}
+.diagram img{display:block}
+.pulse-map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pulse-map g{opacity:0;transition:opacity .28s}
+.pulse-map .lit{opacity:1}
+.pulse-map path{fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--acc))}
+.pulse-map circle{fill:var(--acc);stroke:var(--bg);stroke-width:2}
+.demo-controls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px;font:12px "OpenMono Kinky",monospace}
+#demo-run{background:var(--accs);color:var(--acc);border:1px solid var(--line2);border-radius:30px;padding:0 15px;min-height:42px;display:inline-flex;align-items:center;gap:8px;font:inherit;cursor:pointer}
+#demo-run svg{fill:currentColor;width:13px}
+#demo-run[aria-disabled]{cursor:progress;border-color:var(--acc)}
+#demo-state{color:var(--body);min-width:19ch}
+.bar #snd{position:relative}
+.bar #snd[aria-pressed=true]{background:var(--accs)}
+@media(max-width:740px){.demo{max-width:440px}.demo-controls{font-size:11px;gap:10px}}
+@media(max-width:360px){#demo-run{padding-inline:10px}.demo-controls{font-size:10px}}
+@media(prefers-reduced-motion:no-preference){
+  #snd.ping::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid var(--acc);pointer-events:none;animation:echo .36s ease-out both}
+  @keyframes echo{from{opacity:.8;transform:scale(.96)}to{opacity:0;transform:scale(1.32)}}
+  .pulse-map .lit circle{transform-box:fill-box;transform-origin:center;animation:beacon .8s ease-out both}
+  @keyframes beacon{0%{scale:.6}40%{scale:1.65}100%{scale:1}}
+  #demo-run,.stats strong,.study .links a,.bar .logo b{transition:transform .22s,color .22s,border-color .22s}
+  #demo-run:active{transform:scale(.96)}
+  .stats a:focus-visible strong,.study .links a:focus-visible{transform:translateY(-3px)}
+  .bar #nav a{position:relative;border-bottom-color:transparent}
+  .bar #nav a::after{content:"";position:absolute;bottom:2px;left:15px;right:15px;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .2s}
+  .bar #nav a:is(:hover,:focus-visible,[aria-current=true])::after{transform:scaleX(1)}
+  @media(hover:hover){
+    .stats a:hover strong,.study .links a:hover,#demo-run:hover{transform:translateY(-3px)}
+    #demo-run:hover{border-color:var(--acc)}
+    .bar .logo:hover b{transform:rotate(-6deg)}
+  }
+  @media(max-width:1200px){.bar #nav.open{animation:unfold .18s ease-out}}
+  @keyframes unfold{from{opacity:0;transform:translateY(-6px)}}
+}

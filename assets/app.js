@@ -7,11 +7,19 @@ const PHOTO_URL = "";   // e.g. "/photo.jpg" (shown in black and white, like a p
 const $=id=>document.getElementById(id);
 // ---- sound: synthesized with Web Audio, no files. Off until the visitor turns it on; the choice is remembered. ----
 const sfx=(()=>{
-  let ctx=null,out=null,nb=null,on=false;
+  let ctx=null,out=null,nb=null,on=false,unlocked=false;
+  // A remembered preference never starts audio before an interaction.
+  const unlock=()=>{unlocked=true};
+  document.addEventListener("pointerdown",unlock,{once:true,capture:true});
+  document.addEventListener("keydown",unlock,{once:true,capture:true});
   const init=()=>{
+    try{
     if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
       ctx=new AC();out=ctx.createGain();out.gain.value=.22;out.connect(ctx.destination)}
-    if(ctx.state=="suspended")ctx.resume();return true};
+    if(ctx.state==="suspended")ctx.resume().catch(()=>{});
+    return true;
+    }catch{return false}
+  };
   // one enveloped oscillator; optional pitch glide to `to`
   const tone=(f,d,{type="sine",g=.5,to=0,at=0}={})=>{const t=ctx.currentTime+at,o=ctx.createOscillator(),v=ctx.createGain();
     o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
@@ -23,27 +31,61 @@ const sfx=(()=>{
     const t=ctx.currentTime+at,s=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),v=ctx.createGain();
     s.buffer=nb;bp.type="bandpass";bp.frequency.value=f;bp.Q.value=q;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);
     s.connect(bp).connect(v).connect(out);s.start(t);s.stop(t+d+.02)};
-  const play=fn=>(...a)=>{if(on&&init())fn(...a)};
+  // A short fundamental with a softer octave, shared by the lab and demo.
+  const notes=[261.63,329.63,392,523.25,659.25,784,1046.5];
+  function pluck(i,at=0,d=.22,g=.23){
+    const f=notes[i%notes.length];
+    tone(f,d,{g,at});
+    tone(f*2,d*.52,{g:g*.25,at});
+  }
+  const play=fn=>(...args)=>{
+    if(!on || !unlocked || document.hidden || !init())return;
+    fn(...args);
+    $("snd").classList.remove("ping");
+    requestAnimationFrame(()=>{if(on)$("snd").classList.add("ping")});
+  };
   return{
     get on(){return on},
-    set(v){on=v;if(v&&init()){tone(523,.1,{g:.18});tone(784,.18,{g:.18,at:.08})}},
-    click:play(()=>{noise(.03,{g:.5,f:3200,q:2});tone(1800,.025,{g:.05,type:"square"})}),
-    key:play(()=>noise(.022,{g:.35,f:2200+Math.random()*1000,q:3})),
-    tick:play(()=>tone(1320,.04,{g:.1,type:"triangle"})),
-    peek:play(()=>tone(2600,.03,{g:.035})),
-    ok:play(()=>{tone(660,.14,{g:.2});tone(990,.24,{g:.18,at:.09})}),
-    warn:play(()=>{tone(520,.12,{type:"triangle",g:.2});tone(520,.12,{type:"triangle",g:.2,at:.16})}),
-    fail:play(()=>{tone(190,.3,{type:"sawtooth",g:.1,to:110});noise(.12,{g:.15,f:400})}),
-    copy:play(()=>{tone(1400,.05,{g:.12});tone(2100,.07,{g:.12,at:.06})}),
-    toggle:play(up=>tone(up?480:880,.09,{type:"triangle",g:.15,to:up?880:480}))
+    set(value){
+      on=value;
+      // Disconnect the old bus so queued notes cannot play after unmuting.
+      if(!on && ctx){
+        out.disconnect();
+        out=ctx.createGain();out.gain.value=.22;out.connect(ctx.destination);
+        $("snd").classList.remove("ping");
+      }
+    },
+    start:play(()=>{pluck(2);pluck(4,.085);pluck(5,.17)}),
+    click:play(()=>{noise(.032,{g:.36,f:2100,q:2});tone(420,.055,{g:.11,to:260})}),
+    stage:play(i=>pluck(i)),
+    tick:play(i=>pluck(i,0,.13,.14)),
+    peek:play(()=>pluck(5,0,.12,.075)),
+    ok:play(()=>{pluck(2);pluck(4,.08);pluck(6,.16,.38,.17)}),
+    warn:play(()=>{pluck(3);pluck(2,.14)}),
+    fail:play(()=>{tone(294,.23,{type:"triangle",g:.21,to:196});tone(147,.24,{at:.14,g:.15})}),
+    copy:play(()=>{pluck(4,0,.09);pluck(5,.055,.12)}),
+    toggle:play(up=>tone(up?392:659,.13,{type:"triangle",g:.18,to:up?659:392}))
   };
 })();
-const snd=$("snd"),showSnd=()=>{snd.setAttribute("aria-pressed",sfx.on);snd.title=sfx.on?"Sound on":"Sound off"};
-try{if(localStorage.getItem("sound")=="on")sfx.set(true)}catch{}showSnd();
-snd.onclick=()=>{sfx.set(!sfx.on);showSnd();try{localStorage.setItem("sound",sfx.on?"on":"off")}catch{}};
-// every press gets a click; keyboard movement gets a softer key sound (Enter/Space already make a click)
-document.addEventListener("click",e=>{const t=e.target.closest("button,a,select");if(t&&t!=snd)sfx.click()},true);
-document.addEventListener("keydown",e=>{if(!e.repeat&&["Tab","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Escape"].includes(e.key))sfx.key()});
+const snd=$("snd");
+function showSnd(){
+  snd.setAttribute("aria-pressed",sfx.on);
+  snd.title=sfx.on?"Mute sound effects":"Enable sound effects";
+}
+try{sfx.set(localStorage.getItem("sound")==="on")}catch{}
+showSnd();
+snd.onclick=()=>{
+  sfx.set(!sfx.on);showSnd();
+  if(sfx.on)sfx.start();
+  try{localStorage.setItem("sound",sfx.on?"on":"off")}catch{}
+};
+// Avoid stacking generic clicks on top of action-specific feedback.
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,a,select");
+  if(!t||t.matches("#snd,#mode,#demo-run,#copy,#curl,#hstep,#brun,[data-f],#brec,[role=tab],.node,#cmd button"))return;
+  if(t.matches("#nav a,.stats a,.ctas a"))sfx.stage(2);
+  else sfx.click();
+},true);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 
 // ---- line-drawn plates: boxes [x,y,w,label,kind] and edges [from,to] ----
@@ -90,10 +132,10 @@ const A=[
 ];
 $("stages").innerHTML=A.map((a,i)=>`<button role="tab" id="st${i}" aria-controls="stagepanel" aria-selected="${i==0}" tabindex="${i?-1:0}"><span class="lab">0${i+1}</span><span><b>${a.n}</b><small>${a.s}</small></span><i aria-hidden="true">${i?"·":"→"}</i></button>`).join("");
 const tabs=[...document.querySelectorAll("#stages button")];
-const showStage=i=>{const a=A[i];tabs.forEach((t,j)=>{t.setAttribute("aria-selected",j==i);t.tabIndex=j==i?0:-1;t.querySelector("i").textContent=j==i?"→":"·"});
+const showStage=(i,announce=true)=>{if(announce)sfx.stage(i);const a=A[i];tabs.forEach((t,j)=>{t.setAttribute("aria-selected",j==i);t.tabIndex=j==i?0:-1;t.querySelector("i").textContent=j==i?"→":"·"});
   $("stagepanel").setAttribute("aria-labelledby","st"+i);$("pnum").textContent=`Plate 0${i+1} / 06`;$("pname").textContent=a.p;$("pfig").innerHTML=plate(a.d);$("pcl").textContent=a.cl;$("pcr").textContent=a.cr;$("ptext").textContent=a.t};
 tabs.forEach((t,i)=>{t.onclick=()=>showStage(i);t.onkeydown=e=>{const k={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(k||e.key==="Home"||e.key==="End"){e.preventDefault();const n=k?(i+k+tabs.length)%tabs.length:e.key==="Home"?0:tabs.length-1;showStage(n);tabs[n].focus()}}});
-showStage(0);
+showStage(0,false);
 
 // ---- selected work ----
 const W=[
@@ -139,6 +181,27 @@ const F={late:{at:2,gate:"Blocked",msg:"sales.dat landed, sales.ctl missing. Dow
  region:{at:5,gate:"Blocked",msg:"Primary region unreachable. Partition swap not attempted.",fix:"",from:5}};
 let just=-1,st=[],sel=3,busy=false,fault=null,runs=0,rows=0,quar=0,lastErr={};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+// A tiny local ETL example. Keep the button focused during playback.
+const runSample=$("demo-run"),demoState=$("demo-state");
+const layers=document.querySelectorAll(".pulse-map g");
+runSample.parentElement.hidden=false;
+runSample.onclick=async()=>{
+  if(runSample.hasAttribute("aria-disabled"))return;
+  runSample.setAttribute("aria-disabled","true");
+  const rows=["A","B","C","B","D","E"];
+  const unique=[...new Set(rows)];
+  const steps=[`Read ${rows.length} rows`,`Removed ${rows.length-unique.length} duplicate`,`Loaded ${unique.length} rows`];
+  for(const [i,message] of steps.entries()){
+    demoState.textContent=message;
+    layers.forEach((layer,j)=>layer.classList.toggle("lit",i===j));
+    sfx.stage(i*2);
+    await sleep(850);
+  }
+  layers.forEach(layer=>layer.classList.remove("lit"));
+  runSample.removeAttribute("aria-disabled");
+};
+
 const drawLane=()=>{
   const focused=document.activeElement.closest("#lane .node")?.dataset.i;
   $("lane").innerHTML=S.map((s,i)=>`
@@ -162,7 +225,7 @@ const lock=on=>{busy=on;document.querySelectorAll("#data .ctrls .lb").forEach(b=
 async function run(from,f){
   lock(true);fault=f;if(from==0){st=[];runs++;counters()}gate("running","Batch "+String(runs).padStart(3,"0")+" in progress.","run");
   for(let i=from;i<S.length;i++){
-    st[i]="run";drawLane();sfx.tick();await sleep(480);
+    st[i]="run";drawLane();sfx.tick(i);await sleep(480);
     if(f&&F[f].at==i){st[i]="fail";just=i;sfx.fail();lastErr[i]=F[f].msg;if(f=="count")quar++;counters();sel=i;drawLane();drawInsp();
       gate(F[f].gate,F[f].msg,"bad");lock(false);$("brec").disabled=false;return}
     st[i]="ok";just=i;drawLane();
@@ -172,11 +235,11 @@ async function run(from,f){
 async function recover(){
   const f=fault;if(!f)return;$("brec").disabled=true;
   if(f=="region"){lock(true);st[5]="warn";just=-1;drawLane();sfx.warn();gate("cold DR","Standby launched from image, Redshift restored from the cross-region snapshot, replaying from the S3 replica.","run");
-    await sleep(1600);st[5]="ok";st[6]="run";just=5;drawLane();sfx.tick();await sleep(480);st[6]="ok";just=6;drawLane();rows+=12480;counters();sfx.ok();fault=null;
+    await sleep(1600);st[5]="ok";st[6]="run";just=5;drawLane();sfx.tick(6);await sleep(480);st[6]="ok";just=6;drawLane();rows+=12480;counters();sfx.ok();fault=null;
     gate("pass (DR)","Loaded in the standby region; data current to the last snapshot.","ok");lock(false);return}
   gate("recovering",F[f].fix,"run");await sleep(700);run(F[f].from,null);
 }
-$("lane").onclick=e=>{const b=e.target.closest(".node");if(!b)return;sel=+b.dataset.i;drawLane();drawInsp();document.querySelector(`.node[data-i="${sel}"]`).focus()};
+$("lane").onclick=e=>{const b=e.target.closest(".node");if(!b)return;sel=+b.dataset.i;sfx.stage(sel);drawLane();drawInsp();document.querySelector(`.node[data-i="${sel}"]`).focus()};
 $("brun").onclick=()=>!busy&&run(0,null);
 document.querySelectorAll("#data [data-f]").forEach(b=>b.onclick=()=>!busy&&run(0,b.dataset.f));
 $("brec").onclick=recover;
@@ -201,7 +264,7 @@ function drawH(){
   $("hart").innerHTML=`<div class="r lab"><span>Step 0${hi+1} / 06 · ${esc(s.n)}</span><span>${stale?"Stale metric injected":"Fixture"}</span></div><h4>${esc(s.h)}</h4>${body}`;
 }
 const hstop=()=>{clearInterval(htimer);htimer=null;$("hrun").textContent="Run trace"};
-const hnext=()=>{if(hi<5){hi++;drawH();hi<5?sfx.tick():stale?sfx.warn():sfx.ok()}};
+const hnext=()=>{if(hi<5){hi++;drawH();hi<5?sfx.tick(hi):stale?sfx.warn():sfx.ok()}};
 $("hstep").onclick=()=>{hstop();hnext()};
 $("hreset").onclick=()=>{hstop();hi=0;drawH()};
 $("hrun").onclick=()=>{if(htimer)return hstop();if(hi==5)hi=0;drawH();$("hrun").textContent="Pause";htimer=setInterval(()=>{hnext();if(hi==5)hstop()},900)};
@@ -232,7 +295,7 @@ const X=[
 let ci=0,si=0;
 function drawCmd(){const c=X[ci];$("cmd").innerHTML=c.seg.map((s,i)=>`${i&&c.pipe?'<span class="pipe" aria-hidden="true">|</span>':""}<button type="button" aria-pressed="${i==si}" data-i="${i}">${esc(s[0])}</button>`).join("");
   $("tin").textContent=(si?c.seg[si-1][2]:c.start).join("\n");$("tout").textContent=c.seg[si][2].join("\n");$("tdoes").textContent=c.seg[si][1]}
-$("cmd").onclick=e=>{const b=e.target.closest("button");if(!b)return;si=+b.dataset.i;drawCmd();$("cmd").querySelector(`[data-i="${si}"]`).focus()};
+$("cmd").onclick=e=>{const b=e.target.closest("button");if(!b)return;si=+b.dataset.i;sfx.stage(si);drawCmd();$("cmd").querySelector(`[data-i="${si}"]`).focus()};
 $("cmdsel").onchange=e=>{ci=+e.target.value;si=0;drawCmd()};
 drawCmd();
 

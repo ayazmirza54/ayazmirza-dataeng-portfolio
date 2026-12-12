@@ -132,7 +132,20 @@ header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 9
         <a class="mobile-cv resume btn ghost" href="AyazMirzaResume.pdf" target="_blank" rel="noopener">Résumé ↗</a>
       </div>
     </div>
-    <img class="pipeline" src="assets/pipeline.svg" alt="Three layers of a data pipeline — ingest, transform and load" width="560" height="490" fetchpriority="high">
+    <div class="demo">
+      <div class="diagram">
+      <img class="pipeline" src="assets/pipeline.svg" alt="Three layers of a data pipeline — ingest, transform and load" width="560" height="490" fetchpriority="high">
+        <svg class="pulse-map" viewBox="0 0 560 490" aria-hidden="true">
+          <g transform="translate(280 130)"><path d="M-157 0 0 -86 157 0 0 86Z"/><circle cx="100" r="7"/></g>
+          <g transform="translate(280 237)"><path d="M-157 0 0 86 157 0M-43 0 0 -24 43 0 0 24Z"/><circle cx="-90" r="7"/></g>
+          <g transform="translate(280 341)"><path d="M-157 0 0 86 157 0M-157 33 0 119 157 33"/><circle cx="80" cy="22" r="7"/></g>
+        </svg>
+      </div>
+      <div class="demo-controls" hidden>
+        <button id="demo-run" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l10-6Z"/></svg>Run sample</button>
+        <span id="demo-state" role="status" aria-atomic="true">3 stages · ETL</span>
+      </div>
+    </div>
   </div>
   <div class="stats">
     <a href="#experience"><strong>7 years</strong><span>Data engineering at Wipro</span></a>
