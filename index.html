@@ -121,7 +121,7 @@ header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 9
 .fig1 figcaption{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line2);border-top:0;background:var(--bg2);padding:10px 12px}
 </style>
 <section class="wrap" id="top" aria-labelledby="hero-title">
-  <div class="hero">
+  <div class="hero"><canvas class="terrain" aria-hidden="true"></canvas>
     <div>
       <p class="availability lab">Open to data engineering roles</p>
       <h1 id="hero-title">Ayaz Mirza<br><em>Data Engineer</em></h1>
@@ -590,7 +590,7 @@ footer{background:var(--bg2);border-top:1px solid var(--line);padding:32px 0}
 </style>
 <section class="wrap" id="contact" aria-labelledby="contact-title">
   <div class="shead lab"><span><span class="acc">10</span> — Contact</span><span>End of notes / AM</span></div>
-  <div class="contact">
+  <div class="contact"><canvas class="terrain" aria-hidden="true"></canvas>
     <div><h2 id="contact-title">Let's build something<br><em>that holds up.</em></h2><p class="locations">Open to Data Engineer roles · Lucknow, Delhi NCR, Hyderabad or Bangalore.</p></div>
     <div>
       <p class="d">If your team runs batch pipelines that have to be right by morning, I'd like to hear what you're building.</p>
@@ -656,6 +656,7 @@ footer{background:var(--bg2);border-top:1px solid var(--line);padding:32px 0}
 @keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 </style>
 
-<script src="assets/app.js"></script>
+<script src='assets/app.js'></script>
+<script src='assets/terrain.js' defer></script>
 </body>
 </html>

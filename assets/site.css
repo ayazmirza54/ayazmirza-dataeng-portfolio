@@ -130,3 +130,18 @@ main .shead{margin-top:90px}
   @media(max-width:1200px){.bar #nav.open{animation:unfold .18s ease-out}}
   @keyframes unfold{from{opacity:0;transform:translateY(-6px)}}
 }
+
+/* ASCII terrain stays outside the reading and interaction layers. */
+.hero,.contact{position:relative;isolation:isolate}
+.terrain{
+  position:absolute;z-index:-1;pointer-events:none;user-select:none;
+  top:0;left:50%;transform:translateX(-50%);width:100vw;height:100%;
+  opacity:.37;
+  mask-image:linear-gradient(to right,#000,#0002 11%,#0001 43%,#000a 52%,#0002 61%,#0002 82%,#000 99%);
+}
+[data-mode=light] .terrain{filter:brightness(.45) saturate(1.8);opacity:.34}
+.contact .terrain{height:calc(100% + 96px);top:-48px;transform:translateX(-50%) scaleX(-1);opacity:.19}
+@media(max-width:740px){
+  .terrain{opacity:.28;mask-image:linear-gradient(to right,#000,#0003 34%,#0002 65%,#000)}
+}
+@media(forced-colors:active),print{.terrain{display:none}}
