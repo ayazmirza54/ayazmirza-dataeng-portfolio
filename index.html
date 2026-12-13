@@ -73,7 +73,7 @@ p{margin:0}a{color:inherit}
 </style>
 <link rel="stylesheet" href="assets/site.css">
 <noscript><style>
-#menu,#snd,#mode,#copy,#approach,#data,#automation,#playground,.fig1,#impbar,#impkey,#clock,.stats a[href="#playground"],#nav li:has(:is([href="#approach"],[href="#playground"])) {display:none}
+#menu,#snd,#lofi,#mode,#copy,#approach,#data,#automation,#playground,.fig1,#impbar,#impkey,#clock,.stats a[href="#playground"],#nav li:has(:is([href="#approach"],[href="#playground"])) {display:none}
 header{position:static}.bar{height:auto;flex-wrap:wrap;padding-block:12px}
 .bar #nav{display:flex;position:static;flex-direction:row;flex-wrap:wrap;padding:0;border:none}
 .bar #nav a{padding:8px}#about .about{display:block}#about .fig1{display:none}.bar nav{position:static;width:100%}
@@ -105,6 +105,7 @@ header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 9
       <li><a href="#approach">Labs</a></li><li><a href="#impact">Impact</a></li>
       <li><a href="#experience">Experience</a></li><li><a href="#contact">Contact</a></li>
     </ul></nav>
+    <button id="lofi" type="button" aria-pressed="false" aria-label="Lofi music"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
     <button id="snd" type="button" aria-pressed="false" aria-label="Sound effects"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path class="w" d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6.2 6.2 0 0 1 0 8.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path class="x" d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
     <button id="mode" type="button" aria-label="Switch to light mode">Light</button>
     <a class="rl resume" href="AyazMirzaResume.pdf" target="_blank" rel="noopener">Résumé <span aria-hidden="true">↗</span></a>
@@ -604,13 +605,13 @@ footer{background:var(--bg2);border-top:1px solid var(--line);padding:32px 0}
   <div><span class="lab">Colophon</span><p>Hand-written HTML, no tracking. Diagrams by <a href="https://reactflow.dev" rel="noopener">React Flow</a>, icons by <a href="https://lucide.dev" rel="noopener">Lucide</a>. Updated 2026.</p><a href="#top" class="ul">Back to top ↑</a></div>
 </div></footer>
 <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#snd{display:grid;place-items:center;width:36px;min-height:36px;padding:0;background:none;border:1px solid var(--line2);color:var(--mute);cursor:pointer}
+#snd,#lofi{display:grid;place-items:center;width:36px;min-height:36px;padding:0;background:none;border:1px solid var(--line2);color:var(--mute);cursor:pointer}
 #snd svg{width:16px;height:16px}
-#snd[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+#snd[aria-pressed=true],#lofi[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
 #snd[aria-pressed=false] .w,#snd[aria-pressed=true] .x{display:none}
 /* microinteractions; the reduced-motion rule in the first style block turns all of them off */
-.btn,.lb,#mode,#snd,#menu,.cmd button{transition:transform .08s,background-color .15s,border-color .15s,color .15s}
-.btn:active,.lb:not([disabled]):active,#mode:active,#snd:active,#menu:active,.cmd button:active{transform:translateY(1px) scale(.97)}
+.btn,.lb,#mode,#snd,#lofi,#menu,.cmd button{transition:transform .08s,background-color .15s,border-color .15s,color .15s}
+.btn:active,.lb:not([disabled]):active,#mode:active,#snd:active,#lofi:active,#menu:active,.cmd button:active{transform:translateY(1px) scale(.97)}
 .lb:not([disabled]):hover{border-color:#9daeb0}.lb.pri:not([disabled]):hover{background:#fff}
 .btn span[aria-hidden]{display:inline-block;transition:transform .2s}.btn:hover span[aria-hidden]{transform:translateY(3px)}
 .ul{transition:text-underline-offset .2s,color .15s}.ul:hover{text-underline-offset:8px;color:var(--acc)}

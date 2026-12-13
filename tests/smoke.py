@@ -42,6 +42,11 @@ with sync_playwright() as p:
         if name == "desktop":
             # sound on for the rest of the run, so every sound hook executes
             pg.click("#snd"); assert pg.get_attribute("#snd", "aria-pressed") == "true"
+            # lofi music plays and pauses on its own, independent of the effects toggle
+            pg.click("#lofi"); assert pg.get_attribute("#lofi", "aria-pressed") == "true"
+            pg.wait_for_timeout(1500)
+            pg.click("#lofi"); assert pg.get_attribute("#lofi", "aria-pressed") == "false"
+            assert pg.get_attribute("#snd", "aria-pressed") == "true"
             assert pg.locator("#mailbox").is_visible() and pg.locator("#contact .resume").is_visible(), "email/résumé hidden"
         assert pg.locator("#live li").count() == 4 and pg.locator("#curl").count() == 1
         assert pg.locator("#annual").inner_text() == "≈ 558 hrs"
