@@ -79,10 +79,102 @@ snd.onclick=()=>{
   if(sfx.on)sfx.start();
   try{localStorage.setItem("sound",sfx.on?"on":"off")}catch{}
 };
+// ---- lofi: generative ambient music, no files. Electric piano chords, sub bass, dusty drums and vinyl crackle,
+// a new variation every visit. Off until the visitor turns it on; the choice is remembered. ----
+const lofi=(()=>{
+  let ctx,bus,wow,crackle,timer=0,on=false,next=0,step=0,bar=0,prog;
+  const BPM=72,S16=60/BPM/4;
+  const hz=m=>440*2**((m-69)/12);
+  // four-bar progressions (MIDI chords, root first): ii-V-I-vi in F, i-iv in D minor, Imaj7-iii-vi-V in E♭
+  const PROGS=[
+    [[43,58,62,65,69],[36,58,62,64,69],[41,57,60,64,67],[38,57,60,65,64]],
+    [[38,57,60,65,64],[43,58,62,65,69],[38,57,60,65,64],[45,55,61,64,67]],
+    [[39,55,58,62,65],[43,55,58,62,65],[36,55,58,63,67],[46,56,60,62,65]]
+  ];
+  const noiseBuf=(sec,fill)=>{const b=ctx.createBuffer(1,ctx.sampleRate*sec|0,ctx.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=fill(i);return b};
+  const env=(g,t,peak,a,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d)};
+  // electric piano: FM sine whose bark fades, detuned slowly by the shared tape wobble
+  function key(m,t,d,v){
+    const f=hz(m),c=ctx.createOscillator(),mo=ctx.createOscillator(),mi=ctx.createGain(),g=ctx.createGain();
+    c.frequency.value=f;mo.frequency.value=f;wow.connect(c.detune);
+    mi.gain.setValueAtTime(f*1.4,t);mi.gain.exponentialRampToValueAtTime(f*.08,t+.4);
+    mo.connect(mi).connect(c.frequency);c.connect(g).connect(bus.keys);env(g,t,v,.012,d);
+    c.start(t);mo.start(t);c.stop(t+d+.05);mo.stop(t+d+.05);
+  }
+  function bass(m,t,d){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=hz(m);o.connect(g).connect(bus.drums);env(g,t,.5,.03,d);o.start(t);o.stop(t+d+.05)}
+  function kick(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);o.connect(g).connect(bus.drums);env(g,t,.75,.004,.32);o.start(t);o.stop(t+.36)}
+  function hiss(t,d,v,type,f,q=.8){const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=bus.noise;fl.type=type;fl.frequency.value=f;fl.Q.value=q;s.connect(fl).connect(g).connect(bus.drums);env(g,t,v,.002,d);s.start(t,Math.random()*1.5);s.stop(t+d+.05)}
+  const snare=t=>{hiss(t,.2,.32,"bandpass",1700);const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=185;o.connect(g).connect(bus.drums);env(g,t,.18,.002,.09);o.start(t);o.stop(t+.12)};
+  function build(){
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+    ctx=new AC();
+    bus={out:ctx.createGain(),noise:noiseBuf(2,()=>Math.random()*2-1)};
+    bus.out.gain.value=0;
+    // everything through a warm low-pass, like an old cassette
+    const tape=ctx.createBiquadFilter();tape.type="lowpass";tape.frequency.value=2600;tape.Q.value=.4;
+    tape.connect(bus.out).connect(ctx.destination);
+    bus.keys=ctx.createGain();bus.keys.gain.value=.16;bus.keys.connect(tape);
+    bus.drums=ctx.createGain();bus.drums.gain.value=.34;bus.drums.connect(tape);
+    // a short feedback delay gives the keys some room
+    const dl=ctx.createDelay(1),fb=ctx.createGain(),wet=ctx.createGain();dl.delayTime.value=S16*3;fb.gain.value=.32;wet.gain.value=.3;
+    bus.keys.connect(dl).connect(fb).connect(dl);dl.connect(wet).connect(tape);
+    const lfo=ctx.createOscillator();lfo.frequency.value=.35;wow=ctx.createGain();wow.gain.value=9;lfo.connect(wow);lfo.start();
+    // vinyl: faint hiss plus sparse pops, looped
+    crackle=ctx.createBufferSource();crackle.loop=true;
+    crackle.buffer=noiseBuf(4,()=>(Math.random()*2-1)*.012+(Math.random()<.0004?(Math.random()*2-1)*.5:0));
+    const cf=ctx.createBiquadFilter();cf.type="bandpass";cf.frequency.value=3200;cf.Q.value=.5;
+    const cg=ctx.createGain();cg.gain.value=.5;crackle.connect(cf).connect(cg).connect(tape);crackle.start();
+    return true;
+  }
+  const pick=()=>PROGS[Math.random()*PROGS.length|0];
+  function play16(t){
+    const s=step%16,ch=prog[bar%4],swing=s%2?S16*.18:0,r=Math.random;t+=swing;
+    if(s==0){ch.slice(1).forEach((m,i)=>key(m,t+i*.018,S16*15,.22));bass(ch[0],t,S16*7)}
+    if(s==8&&r()<.7)bass(ch[0]+(r()<.5?7:12),t,S16*5);
+    if(s==10&&r()<.35)ch.slice(2).forEach(m=>key(m,t,S16*5,.1));
+    // a sparse melody from the chord's own tones, an octave up
+    if(s%2==0&&s>2&&r()<.16)key(ch[1+(r()*4|0)]+12,t,S16*4,.13);
+    if(s==0||s==7&&r()<.5||s==10)kick(t);
+    if(s==4||s==12)snare(t);
+    if(s%2==0&&r()<.9)hiss(t,.05,s%4?.09:.14,"highpass",7500);
+    if(++step%16==0&&++bar%4==0&&r()<.5)prog=pick();
+  }
+  function loop(){
+    while(next<ctx.currentTime+.3){play16(next);next+=S16}
+    timer=setTimeout(loop,60);
+  }
+  function start(){
+    if(!ctx&&!build())return false;
+    ctx.resume().catch(()=>{});
+    prog=prog||pick();next=ctx.currentTime+.08;
+    const g=bus.out.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(1.4,t+2.5);
+    clearTimeout(timer);loop();return true;
+  }
+  function stop(){
+    if(!ctx)return;clearTimeout(timer);
+    const g=bus.out.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.6);
+    setTimeout(()=>{if(!on)ctx.suspend().catch(()=>{})},700);
+  }
+  // pause with the tab, pick up where it left off
+  document.addEventListener("visibilitychange",()=>{if(on&&ctx)document.hidden?(clearTimeout(timer),ctx.suspend()):start()});
+  return{get on(){return on},set(v){on=v;if(on)on=start();else stop()}};
+})();
+const lofiBtn=$("lofi");
+function showLofi(){
+  lofiBtn.setAttribute("aria-pressed",lofi.on);
+  lofiBtn.title=lofi.on?"Pause lofi music":"Play lofi music";
+}
+lofiBtn.onclick=()=>{lofi.set(!lofi.on);showLofi();try{localStorage.setItem("music",lofi.on?"on":"off")}catch{}};
+// A remembered "on" waits for the first interaction, since browsers block audio before one.
+try{if(localStorage.getItem("music")==="on"){
+  const go=e=>{removeEventListener("pointerdown",go,true);removeEventListener("keydown",go,true);if(!lofi.on&&e.target.closest?.("#lofi")==null){lofi.set(true);showLofi()}};
+  addEventListener("pointerdown",go,true);addEventListener("keydown",go,true);
+}}catch{}
+showLofi();
 // Avoid stacking generic clicks on top of action-specific feedback.
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,a,select");
-  if(!t||t.matches("#snd,#mode,#demo-run,#copy,#curl,#hstep,#brun,[data-f],#brec,[role=tab],.node,#cmd button"))return;
+  if(!t||t.matches("#snd,#lofi,#mode,#demo-run,#copy,#curl,#hstep,#brun,[data-f],#brec,[role=tab],.node,#cmd button"))return;
   if(t.matches("#nav a,.stats a,.ctas a"))sfx.stage(2);
   else sfx.click();
 },true);
