@@ -1,10 +1,10 @@
 # Ayaz Mirza
 
-> Data engineer in Lucknow, India. Senior Consultant at Wipro since November 2019, building Ab Initio ETL on AWS and GCP for telecom and banking clients, plus the file checks, monitoring and recovery that keep nightly batches trustworthy. Open to Data Engineer roles in Lucknow, Delhi NCR, Hyderabad or Bangalore.
+> Data engineer in Lucknow, India. Senior Consultant at Wipro since November 2019, building Ab Initio ETL on AWS for banking and telecom clients, plus the file checks, monitoring and recovery that keep nightly batches trustworthy. Open to Data Engineer roles in Lucknow, Delhi NCR, Hyderabad or Bangalore.
 
 ## Pages
 
-- [Portfolio](https://ayazmirza.dev/): approach, selected work, a simulated batch-pipeline lab, a health-check walkthrough, experience and contact
+- [Portfolio](https://ayazmirza.dev/): automation impact, experience, selected work, a simulated batch-pipeline lab, a health-check walkthrough, credentials and contact
 - [Résumé (PDF)](https://ayazmirza.dev/AyazMirzaResume.pdf)
 
 ## Elsewhere
@@ -14,7 +14,8 @@
 - [Writing on DEV](https://dev.to/ayazmirza54)
 - [Openitio](https://github.com/ayazmirza54/openitio): open-source ETL workbench with a parallel engine, metadata repository and checkpoint recovery
 - [Night Watch](https://factory-os-night-watch.vercel.app): AI triage for overnight data-pipeline failures, with human approval
-- [Open Manuals](https://openmanuals.vercel.app): offline Linux, SQL and AWS references
+- [Open Manuals](https://openmanuals.vercel.app): one gateway to Linux, SQL and AWS references
+- [Echofy](https://github.com/ayazmirza54/echofy): local push-to-talk dictation for Windows
 - [Open-source index](https://oss.ayazmirza54.in)
 
 ## Certifications

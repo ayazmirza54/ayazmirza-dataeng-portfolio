@@ -38,6 +38,8 @@
     <path d="M17 0v20L0 29V9Z" fill="url(#right)"/>
     <path d="M0 -9 17 0 0 9 -17 0Z" fill="url(#ice)"/>
   </g>
+  <filter id="mix" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="-22"/></filter>
+  <filter id="mint" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="-52"/><feColorMatrix type="saturate" values=".8"/></filter>
   <g id="dot"><circle r="11" fill="url(#light)"/><circle r="2" fill="#dffaff"/></g>
 </defs>
 <ellipse cx="320" cy="270" rx="290" ry="230" fill="url(#light)" opacity=".26"/>
@@ -71,7 +73,7 @@
 <path opacity=".65" d="M60 403l151 75.5h58l122 61 M50 124l161 -80.5h59l150 -75"/>
 </g>
 </g>
-<g transform="translate(320 351)"><use href="#plate"/>
+<g transform="translate(320 351)" filter="url(#mint)"><use href="#plate"/>
 <use href="#surface" transform="translate(0 0) scale(.64)" fill="#123394" stroke="#64d4ff" stroke-width="2"/>
 <use href="#surface" transform="translate(0 -9) scale(.64)" fill="#123394" stroke="#64d4ff" stroke-width="2"/>
 <use href="#surface" transform="translate(0 -18) scale(.64)" fill="#123394" stroke="#64d4ff" stroke-width="2"/>
@@ -94,7 +96,7 @@
 <path d="M130 -22.0v-17" stroke="#c3f8ff"/>
 <ellipse rx="104" ry="52" cy="-10" fill="url(#light)" opacity=".68"/>
 </g>
-<g transform="translate(320 253)"><use href="#plate"/>
+<g transform="translate(320 253)" filter="url(#mix)"><use href="#plate"/>
 <use href="#surface" transform="scale(.38)" fill="#091c62" stroke="#70eaff" stroke-width="3"/><use href="#surface" transform="scale(.29)" fill="url(#ice)"/>
 <g transform="scale(1 1)" stroke="#97f3ff">
 <path d="M54 4l22 11 11 -5.5 23 11"/><circle cx="110" cy="20.5" r="2"/>

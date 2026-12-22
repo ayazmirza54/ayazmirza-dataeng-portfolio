@@ -123,6 +123,7 @@ function initLabs(sfx) {
           return;
         }
         mark(i, "passed");
+        if (errors[i]) { errors[i] = ""; inspect(i); }
         log(num(i+1), standby && i === 5 ? "Standby load committed" : stages[i][5], "passed");
         if (i + 1 < stages.length) return advance(i+1, recovering);
         rows += 12480;
@@ -175,7 +176,7 @@ function initLabs(sfx) {
       ["EC2 hosts", "4 of 4 hosts running", "Disk and memory usage are below the alert thresholds on every Ab Initio host."],
       ["Control Center", "All overnight jobs completed", "The scheduler reports no failed or overdue jobs."],
       ["Datadog", "No active alerts", "The latest reading is 2 minutes old, within the 15-minute freshness limit."],
-      ["CloudWatch", "Latency within threshold", "The script reads the latency metric the team used to capture in a dashboard screenshot."],
+      ["CloudWatch", "Latency within threshold", "The script reads the latency metric the team captures by screenshot today."],
       ["Teams", "Morning health check", "The team gets one message with the results of all four checks."]
     ];
     const last = steps.length - 1;
@@ -203,6 +204,7 @@ function initLabs(sfx) {
       $("hstep").setAttribute("aria-disabled", index === last);
       $("hrun").textContent = timer ? "Pause" : index === last ? "Replay" : "Run trace";
       $("hstale").setAttribute("aria-pressed", stale);
+      $("hart").setAttribute("aria-live", timer ? "off" : "polite"); // during a trace, announce only the result
       const [system, title, detail] = steps[index];
       const warning = stale && index === 3;
       let body = `<h4>${warning ? "Reading is 47 minutes old" : title}</h4>

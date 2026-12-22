@@ -10,7 +10,7 @@ h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;margin:0;t
 h2{font-size:clamp(40px,5.2vw,64px);line-height:1;letter-spacing:-.02em}
 p{margin:0}a{color:inherit}
 .mono,.lab{font-family:"OpenMono Kinky",ui-monospace,monospace}
-.lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.lab{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .acc{color:var(--acc)}
 .wrap{max-width:1264px;margin:0 auto;padding:0 clamp(18px,3.5vw,40px)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
@@ -39,8 +39,8 @@ p{margin:0}a{color:inherit}
 .stages button:focus-visible{outline:2px solid var(--acc)}
 .stages b{font:400 24px/1.1 "Instrument Serif",serif}
 .stages small{display:block;font-size:12.5px;color:var(--mute)}
-.stages [aria-selected=true]{background:var(--bg2);border-left-color:var(--acc)}
-.stages [aria-selected=true] b{color:var(--acc)}
+.stages [aria-selected=true]{background:var(--bg2);border-left-color:var(--acc2)}
+.stages [aria-selected=true] b{color:var(--acc2)}
 .stages i{font-style:normal;color:var(--mute2);text-align:right}
 .plate{background:var(--bg2);border:1px solid var(--line)}
 .plate .ph{display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -48,12 +48,14 @@ p{margin:0}a{color:inherit}
 .plate .pc{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font:12px "OpenMono Kinky",monospace;color:var(--acc)}
 .plate .pc span:last-child{color:var(--mute)}
 .ptext{font-size:16.8px;color:var(--body);margin-top:18px;max-width:62ch}
-svg .bx{fill:var(--box);stroke:var(--body);stroke-width:1.2}
-svg .bx.hl{fill:var(--boxhl);stroke:var(--acc)}
-svg .bx.x{stroke:var(--red);stroke-dasharray:4 3}
-svg .bt{font:13px "OpenMono Kinky",monospace;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
-svg .ed{fill:none;stroke:var(--acc);stroke-width:1.2}
-svg .tick{fill:none;stroke:var(--line2);stroke-width:1.2}
+.bn .bx{fill:var(--box);stroke:var(--line2)}
+.bn.hl .bx{fill:var(--boxhl);stroke:var(--acc2)}
+.bn.x .bx{stroke:var(--red);stroke-dasharray:4 3}
+.bn .bi{fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bn.hl .bi{stroke:var(--acc2)}.bn.x .bi{stroke:var(--red)}
+.bn .bt{font:12px var(--mono);fill:var(--ink);dominant-baseline:central}
+.ed{fill:none;stroke:var(--acc);stroke-width:1.3;stroke-linejoin:round}.ed.x{stroke:var(--red)}
+@media(max-width:600px){.fig1,.bn .bi{display:none}.bn .bt{font-size:17px;text-anchor:middle;transform:translateX(var(--c))}}
 @media(max-width:900px){.method{grid-template-columns:minmax(0,1fr)}}
 
 .jobs{border-top:1px solid var(--line)}
@@ -77,20 +79,22 @@ svg .tick{fill:none;stroke:var(--line2);stroke-width:1.2}
 .impsub{margin-top:10px;color:var(--body)}
 .impbar{display:flex;height:14px;gap:2px;margin:0 0 12px}
 .impbar span{background:var(--acc);transition:flex-grow .9s cubic-bezier(.2,.7,.2,1);flex-grow:0;flex-basis:0}
+.impbar.on span{flex-grow:var(--g)}
 .impkey{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 16px;margin:0;padding:0;list-style:none;font:12px "OpenMono Kinky",monospace;color:var(--mute)}
 .impkey li{display:flex;gap:8px;align-items:center}.impkey i{width:10px;height:10px;background:var(--acc);flex:none}
 .imps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-top:0}
 .imp{background:var(--bg);padding:clamp(18px,2.2vw,26px);display:flex;flex-direction:column;transition:background-color .2s}
 .imp:hover{background:var(--bg2)}
 .imph{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.hrs{font:500 14px "OpenMono Kinky",monospace;color:var(--acc);white-space:nowrap}
+.hrs{font:500 14px "OpenMono Kinky",monospace;color:var(--acc2);white-space:nowrap;flex:none}
 .imp h3{font-size:clamp(26px,2.2vw,32px);line-height:1.1;margin:14px 0 12px}
 .imp dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:0;font-size:15px}
-.imp dt{font:11px "OpenMono Kinky",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding-top:3px}
+.imp dt{font:12px "OpenMono Kinky",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding-top:3px}
 .imp dd{margin:0;color:var(--body)}.imp dt:nth-of-type(2)+dd{color:var(--ink)}
 .basis{margin-top:auto;padding-top:14px}
 .imp.ai{background:var(--box)}.imp.ai .hrs{color:var(--mute)}
 .impnote{margin-top:14px;font:12.5px "OpenMono Kinky",monospace;color:var(--mute)}
+@media(min-width:601px){.imph{min-height:40px}}
 @media(max-width:980px){.imptop{grid-template-columns:minmax(0,1fr)}.imps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.imps{grid-template-columns:minmax(0,1fr)}}
 
@@ -100,11 +104,11 @@ svg .tick{fill:none;stroke:var(--line2);stroke-width:1.2}
 .seal{width:150px;height:150px}
 .seal .rim{fill:var(--box);stroke:var(--line2);stroke-width:1.2}
 .seal .ring{fill:none;stroke:var(--acc);stroke-width:1;stroke-dasharray:2 3}
-.seal .core{fill:var(--boxhl);stroke:var(--acc);stroke-width:1.4}
+.seal .core{fill:var(--boxhl);stroke:var(--acc2);stroke-width:1.4}
 .seal .rt{font:600 7.8px "OpenMono Kinky",monospace;letter-spacing:.14em;fill:var(--mute);text-transform:uppercase}
 .seal .big{font:400 40px "Instrument Serif",Georgia,serif;fill:var(--ink);letter-spacing:-.02em}
 .seal .big em{fill:var(--acc)}
-.seal .sm{font:8.5px "OpenMono Kinky",monospace;letter-spacing:.12em;fill:var(--acc)}
+.seal .sm{font:8.5px "OpenMono Kinky",monospace;letter-spacing:.12em;fill:var(--acc2)}
 .seal .spin{transform-origin:80px 80px;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .cert:hover .seal .spin{transform:rotate(-40deg)}
 .cert h3{font-size:clamp(24px,2.4vw,30px);line-height:1.08;margin:8px 0 6px}
@@ -113,9 +117,9 @@ svg .tick{fill:none;stroke:var(--line2);stroke-width:1.2}
 .cert .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding:0;list-style:none}
 .cert .chips li{font:12px "OpenMono Kinky",monospace;padding:4px 8px;border:1px solid var(--line2);background:var(--box)}
 .cert dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:16px 0 0;font:12.5px "OpenMono Kinky",monospace}
-.cert dt{color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-size:11px;align-self:center}
+.cert dt{color:var(--mute);text-transform:uppercase;letter-spacing:.04em;font-size:12px;align-self:center}
 .cert dd{margin:0}
-.valid{display:inline-flex;align-items:center;gap:6px;color:var(--acc)}.valid::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--accs)}
+.valid{display:inline-flex;align-items:center;gap:6px;color:var(--acc2)}.valid::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc2);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc2) 14%,transparent)}
 .cert .ul{display:inline-block;margin-top:16px}
 .morebadges{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px;font:13px "OpenMono Kinky",monospace;color:var(--mute)}
 @media(max-width:980px){.certs{grid-template-columns:minmax(0,1fr)}}
@@ -123,12 +127,6 @@ svg .tick{fill:none;stroke:var(--line2);stroke-width:1.2}
 
 .live{list-style:none;padding:0;margin:clamp(32px,4vw,48px) 0 0;border-top:1px solid var(--line)}
 .live a{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:16px}
-.live a span{font:11px "OpenMono Kinky",monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
-.live a:hover b{color:var(--acc)}.live b{font-weight:500}
-.live button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}
-.live button span{flex:none;font:11px "OpenMono Kinky",monospace;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
-.live button b{font-weight:500;overflow-wrap:anywhere}.live button code{font:14px "OpenMono Kinky",monospace}
-.live button:hover b{color:var(--acc)}.live button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 /* hover preview of a project link: a printed plate pinned beside the link */
 .peek{position:fixed;z-index:60;width:320px;background:var(--bg2);border:1px solid var(--line2);box-shadow:0 18px 40px -18px rgba(0,0,0,.55);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s}
 .peek.on{opacity:1;transform:none}
@@ -138,7 +136,7 @@ svg .tick{fill:none;stroke:var(--line2);stroke-width:1.2}
 
 .contact{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);margin:clamp(40px,5vw,64px) 0 clamp(64px,8vw,112px)}
 .contact h2{font-size:clamp(46px,5.8vw,72px);letter-spacing:-.03em}
-.contact h2 em{color:var(--acc)}
+.locations{margin-top:18px;color:var(--body)}
 .contact .d{color:var(--body);max-width:44ch}
 .mail{font:500 16px "OpenMono Kinky",monospace;color:var(--acc);display:inline-block;margin:18px 0 14px}
 .clinks{display:flex;gap:22px;flex-wrap:wrap;margin-top:20px}
@@ -152,38 +150,15 @@ footer{background:var(--bg2);border-top:1px solid var(--line);padding:32px 0}
 #snd svg{width:16px;height:16px}
 #snd[aria-pressed=true],#lofi[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
 #snd[aria-pressed=false] .w,#snd[aria-pressed=true] .x{display:none}
-/* microinteractions; the reduced-motion rule in the first style block turns all of them off */
+/* microinteractions; the reduced-motion rule above turns all of them off */
 .btn,#mode,#snd,#lofi,#menu{transition:transform .08s,background-color .15s,border-color .15s,color .15s}
 .btn:active,#mode:active,#snd:active,#lofi:active,#menu:active{transform:translateY(1px) scale(.97)}
 .btn span[aria-hidden]{display:inline-block;transition:transform .2s}.btn:hover span[aria-hidden]{transform:translateY(3px)}
 .ul{transition:text-underline-offset .2s,color .15s}.ul:hover{text-underline-offset:8px;color:var(--acc)}
-.live b{display:inline-block;transition:transform .2s,color .15s}.live a:hover b,.live button:hover b{transform:translateX(4px)}
-.live a span{transition:transform .2s,color .15s}.live a:hover span{transform:translate(2px,-2px);color:var(--acc)}
+#live a span{transition:transform .2s}#live a:hover span{transform:translate(2px,-2px)}#live a:hover b{color:var(--acc)}
 #nav a{transition:color .15s,border-color .25s}
 .stages button{transition:background-color .2s,border-color .2s}.stages button:hover:not([aria-selected=true]){background:var(--accs)}
 #pfig svg{animation:rise .3s ease-out}
 #pfig .ed{stroke-dasharray:1;animation:draw .55s .12s ease-out backwards}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}}
-/* React Flow diagrams (assets/flow.js), themed to the site; the global reduced-motion rule stops the animated edges */
-.flow{width:100%;position:relative}
-.flow .react-flow__node-card{padding:0;border:0;background:none;border-radius:0}
-.fnode{box-sizing:border-box;height:36px;display:flex;align-items:center;gap:7px;padding:0 8px;background:var(--box);border:1px solid var(--line2);border-radius:7px;
-  font:11.5px "OpenMono Kinky",ui-monospace,monospace;color:var(--ink);cursor:grab;
-  box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent) inset,0 8px 18px -12px rgba(0,0,0,.55);transition:border-color .2s,box-shadow .2s,transform .2s}
-.react-flow__node.dragging .fnode{cursor:grabbing;transform:scale(1.04);box-shadow:0 14px 28px -12px rgba(0,0,0,.6),0 0 0 3px var(--accs)}
-.fnode:hover{border-color:var(--acc);box-shadow:0 0 0 3px var(--accs),0 8px 18px -12px rgba(0,0,0,.55)}
-.fnode.hl{background:var(--boxhl);border-color:var(--acc)}
-.fnode.x{border-style:dashed;border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--box))}
-.fi{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;flex:none;color:var(--mute);background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.fnode.hl .fi{color:var(--acc);background:var(--accs)}.fnode.x .fi{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
-.fi svg{width:13px;height:13px}
-.fl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.flow .react-flow__handle{opacity:0;pointer-events:none;width:1px;height:1px;min-width:0;min-height:0;border:0;background:none}
-.flow .react-flow__edge-path{stroke:color-mix(in srgb,var(--acc) 55%,var(--line2));stroke-width:1.4}
-.flow .react-flow__edge.live .react-flow__edge-path{stroke:var(--acc);stroke-width:1.6;stroke-dasharray:6 4;animation:flowdash .75s linear 5}
-.flow .react-flow__edge.x .react-flow__edge-path{stroke:var(--red);stroke-dasharray:4 3}
-.flow .react-flow__background circle{fill:color-mix(in srgb,var(--mute) 40%,transparent)}
-@keyframes flowdash{to{stroke-dashoffset:-10}}
-#pfig .flow{animation:rise .3s ease-out}
-
 @keyframes draw{from{stroke-dashoffset:1}}

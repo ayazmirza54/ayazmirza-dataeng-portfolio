@@ -43,6 +43,8 @@ emit('''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 500" fill="none
     <path d="M17 0v20L0 29V9Z" fill="url(#right)"/>
     <path d="M0 -9 17 0 0 9 -17 0Z" fill="url(#ice)"/>
   </g>
+  <filter id="mix" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="-22"/></filter>
+  <filter id="mint" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="-52"/><feColorMatrix type="saturate" values=".8"/></filter>
   <g id="dot"><circle r="11" fill="url(#light)"/><circle r="2" fill="#dffaff"/></g>
 </defs>
 <ellipse cx="320" cy="270" rx="290" ry="230" fill="url(#light)" opacity=".26"/>
@@ -60,8 +62,9 @@ for flip in (1, -1):
     emit('</g>')
 emit('</g>')
 
-for y in (351, 253, 155):
-    emit(f'<g transform="translate(320 {y})"><use href="#plate"/>')
+# Data goes in blue and lands green.
+for y, tint in ((351, ' filter="url(#mint)"'), (253, ' filter="url(#mix)"'), (155, '')):
+    emit(f'<g transform="translate(320 {y})"{tint}><use href="#plate"/>')
     if y == 351:
         for i in range(3):
             emit(f'<use href="#surface" transform="translate(0 {-i*9}) scale(.64)" fill="#123394" stroke="#64d4ff" stroke-width="2"/>')

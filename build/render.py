@@ -1,5 +1,6 @@
-"""Regenerate the social card and touch icon using Chromium."""
+"""Regenerate the social card and touch icon using Chromium. Needs: pip install playwright pillow"""
 from pathlib import Path
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
@@ -13,3 +14,5 @@ with sync_playwright() as p:
     page.set_content('<body style="background:#080d17;margin:30px"><img width="120" src="../favicon.svg">')
     page.screenshot(path=root / "apple-touch-icon.png")
     browser.close()
+# 256 colours are enough for the card and cut its size by more than half
+Image.open(root / "og.png").convert("RGB").quantize(256).save(root / "og.png", optimize=True)
