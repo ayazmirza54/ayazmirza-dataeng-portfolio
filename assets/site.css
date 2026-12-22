@@ -2,6 +2,9 @@
 :root{color-scheme:dark;--mono:"OpenMono Kinky",ui-monospace,monospace;--serif:"Instrument Serif",Georgia,serif;--bg:#0b1112;--bg2:#101a1b;--ink:#f3f6f2;--body:#becacb;--mute:#9daeb0;--mute2:#98aaaa;--line:#243234;--line2:#39494a;--acc:#88eaca;--accs:rgba(127,196,166,.1);--box:#162223;--boxhl:#143e34;--red:#ff8a7a}
 :root[data-mode=light]{color-scheme:light;--bg:#fbfbf8;--bg2:#f2f1ea;--ink:#141413;--body:#3a3a34;--mute:#5a625e;--mute2:#586862;--line:#e8e7dc;--line2:#cbcac0;--acc:#0e5c4a;--accs:rgba(14,92,74,.08);--box:#fff;--boxhl:#e3ece8;--red:#b42318}
 .skip{position:absolute;left:-999px;top:5px;z-index:50;background:var(--bg);padding:10px}.skip:focus{left:8px}
+body{position:relative}
+.ascii{position:absolute;left:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s}.ascii.on{opacity:1}
+@media(forced-colors:active){.ascii{display:none}}
 header{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar,.logo,#nav,.rl,.ctas,.demo-controls{display:flex;align-items:center}
 .bar{height:76px;gap:5px}.logo,.rl,#nav a{text-decoration:none}
@@ -17,7 +20,6 @@ header{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px s
 #menu,#mode svg+svg,[data-mode=light] #mode svg:first-child{display:none}
 [data-mode=light] #mode svg+svg{display:block}
 .hero{display:grid;grid-template-columns:48% 52%;align-items:center;padding:clamp(40px,4.6vw,78px) 0;position:relative;isolation:isolate}
-.hero:before{content:"";position:absolute;inset:0 -6% 0 30%;z-index:-1;background:radial-gradient(var(--line2) .85px,transparent 1px) 0 0/22px 22px,radial-gradient(ellipse,var(--accs),transparent 70%);mask-image:radial-gradient(ellipse,black 20%,transparent 73%)}
 .location,.availability{display:inline-flex;align-items:center;vertical-align:middle;gap:9px;font-size:12px;color:var(--body)}
 .location{padding-left:18px;margin-left:18px;border-left:1px solid var(--line2)}.location svg{width:15px;height:15px}
 .availability:before{content:"";width:7px;height:7px;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 14%,transparent);border-radius:50%;margin:0 3px}
@@ -50,7 +52,7 @@ dd{overflow-wrap:anywhere}
 }
 @media(max-width:790px){
 .hero{grid-template-columns:1fr;gap:20px}.hero h1{font-size:clamp(52px,16.4vw,84px);margin:20px 0}
-.hero:before{inset:45% -5% 0}.demo{width:100%;max-width:500px;justify-self:center}
+.demo{width:100%;max-width:500px;justify-self:center}
 .stats{grid-template-columns:1fr 1fr;row-gap:24px}.stats a:nth-child(odd){border:0;padding:0}
 .bar{height:64px;gap:1px}.logo{font-size:15px;gap:10px}
 .ctas{margin-top:22px;gap:10px}.btn{padding-inline:13px;font-size:14px;gap:8px}
@@ -74,7 +76,7 @@ dd{overflow-wrap:anywhere}
   @keyframes eq{from{transform:scaleY(.35)}to{transform:scaleY(1.15)}}
   @keyframes echo{from{opacity:.8;transform:scale(.96)}to{opacity:0;transform:scale(1.32)}}
 }
-html{overflow-x:clip}.hero:before{right:0}
+html{overflow-x:clip}
 .livehead{font-size:30px;margin-top:clamp(40px,5vw,64px)}
 
 /* No JavaScript, or a script failed to load (see the head of index.html): hide what can't work, show the plain page. */
@@ -87,7 +89,7 @@ html{overflow-x:clip}.hero:before{right:0}
 /* paper is white: print in light colours whatever the theme */
 @media print{
   :root,:root[data-mode]{color-scheme:light;--bg:#fff;--bg2:#f2f1ea;--ink:#141413;--body:#3a3a34;--mute:#5a625e;--mute2:#586862;--line:#e8e7dc;--line2:#cbcac0;--acc:#0e5c4a;--accs:rgba(14,92,74,.08);--box:#fff;--boxhl:#e3ece8;--red:#b42318}
-  header{position:static}.hero:before{display:none}
+  header{position:static}.ascii{display:none}
   #approach,#data,#automation,#playground,.demo-controls,.bar :is(button,nav),#copy,#peek{display:none!important}
   .impbar span{flex-grow:var(--g);print-color-adjust:exact}
   .job,.imp,.cert,.study{break-inside:avoid}
