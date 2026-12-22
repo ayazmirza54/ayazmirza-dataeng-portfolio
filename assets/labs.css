@@ -1,0 +1,152 @@
+/* Tools share a control bar, a status area and an inspection surface. */
+.labbox {
+  --pad:clamp(14px,2.2vw,28px);
+  --pass:var(--acc2);
+  --warn:#ffca80;
+  background:var(--bg2);
+  border:1px solid var(--line2);
+  border-radius:12px;
+  font:15px/1.55 var(--sans,system-ui,sans-serif);
+  color:var(--body);
+  overflow-wrap:anywhere;
+}
+[data-mode=light] .labbox { --warn:#8b4b04 }
+.labbox h3,.labbox h4:not(.lab) {
+  font:600 clamp(19px,2vw,24px)/1.3 var(--sans,system-ui,sans-serif);
+  letter-spacing:-.035em;
+  color:var(--ink);
+}
+.labbox h4 { margin:0 }
+.labbox :is(.lhead,.ctrls,.lfoot,.shell-note) { display:flex;flex-wrap:wrap;align-items:center;gap:10px }
+.labbox .lhead { justify-content:space-between;padding:var(--pad) }
+.labbox .ctrls { padding:0 var(--pad) var(--pad) }
+.labbox button,.labbox select {
+  background:transparent;
+  color:var(--ink);
+  cursor:pointer;
+  border:1px solid var(--line2);
+  border-radius:7px;
+  min-height:44px;
+  padding:8px 15px;
+  font:500 14px/1.35 var(--sans,system-ui,sans-serif);
+}
+.labbox button[aria-disabled=true] { color:var(--mute);cursor:not-allowed;border-style:dashed }
+.labbox button:is(:hover,[aria-pressed=true]):not([aria-disabled=true]) { background:var(--accs);border-color:var(--acc);color:var(--acc) }
+.labbox button.primary:not([aria-disabled=true]),.labbox #brec[aria-disabled=false] {
+  border-color:var(--acc);color:var(--bg);background:var(--acc);
+}
+.labbox button.primary:hover:not([aria-disabled=true]),#brec[aria-disabled=false]:hover { filter:brightness(1.1) }
+#breset,#hstale { margin-left:auto }
+#hstale::before { content:"";display:inline-block;width:7px;height:7px;border-radius:50%;border:1px solid;vertical-align:1px;margin-right:8px }
+#hstale[aria-pressed=true] { background:color-mix(in srgb,var(--warn) 10%,transparent);color:var(--warn);border-color:var(--warn) }
+#hstale[aria-pressed=true]::before { background:currentColor }
+
+/* The connector is a background, leaving the stage buttons fully clickable. */
+.labbox .gate,.labbox .lane,.labbox .lgrid,.labbox .lfoot,.labbox .wb,.labbox .trace { border-top:1px solid var(--line) }
+.labbox .gate {
+  display:flex;gap:12px;align-items:center;
+  min-height:76px;padding:12px var(--pad);background:var(--accs);
+}
+#pill { font-weight:600;flex:none;color:var(--acc);min-width:11ch }
+.labbox :is(#pill,.node,#bevents li,#hsteps button)[data-state=passed] { --state:var(--pass) }
+.labbox :is(#pill,.node,#bevents li)[data-state=blocked] { --state:var(--red) }
+.labbox :is(#pill,.node,#bevents li,#hsteps button):is([data-state=warning],[data-state=restoring]) { --state:var(--warn) }
+#pill[data-state] { color:var(--state,var(--acc)) }
+.labbox .lane {
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  padding:var(--pad);gap:8px;
+}
+.lane button.node {
+  border-color:transparent;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:12px 3px;position:relative;
+}
+.lane .node:not(:last-child)::after {
+  content:"";position:absolute;left:calc(50% + 26px);top:32px;
+  width:calc(100% - 42px);height:1px;background:var(--line2);
+}
+.lane .node b { font-weight:600 }
+.lane .node small { font-size:12px;color:var(--mute) }
+.lane .node .n {
+  font:14px var(--mono);display:grid;place-items:center;
+  width:40px;height:40px;border-radius:50%;margin-bottom:6px;
+  color:var(--state,var(--body));border:1px solid var(--state,var(--line2));background:var(--bg);
+}
+.lane .node[data-state=running] .n { background:var(--acc);color:var(--bg) }
+.labbox .lgrid,.labbox .trace { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) }
+.labbox :is(.lgrid,.trace)>div { padding:var(--pad) }
+.labbox :is(.lgrid,.trace)>div+div { border-left:1px solid var(--line) }
+#iname { margin:10px 0 6px;font-size:20px }
+#ikv { margin:16px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;font-size:14px }
+#ikv dt { color:var(--mute) }
+#ikv dd { margin:0 }
+#icheck { font:13px/1.5 var(--mono);color:var(--acc) }
+#bevents { padding:0;margin:10px 0 0;list-style:none;font-size:14px }
+#bevents li { display:grid;grid-template-columns:4ch 1fr;gap:12px;padding:6px 0 }
+#bevents li+li { border-top:1px solid var(--line) }
+#bevents li span { font:13px/1.6 var(--mono);color:var(--state,var(--acc)) }
+#bevents:empty::before { content:"Run a scenario to see the checks and their results here.";color:var(--mute) }
+.labbox .lfoot { padding:16px var(--pad);gap:12px 32px }
+.labbox .lfoot b { color:var(--ink);margin-left:5px }
+
+/* Monitoring walkthrough */
+.labbox .wb { display:grid;grid-template-columns:minmax(220px,30%) 1fr }
+#hsteps { padding:12px }
+#hsteps button {
+  width:100%;display:grid;grid-template-columns:28px 1fr 18px;align-items:center;
+  padding-inline:12px;text-align:left;
+}
+#hsteps button:not(:hover,[aria-pressed=true]) { border-color:transparent }
+#hsteps span { color:var(--mute);font:12px var(--mono) }
+#hsteps i { color:var(--state,var(--acc));font-style:normal;text-align:center }
+#hart { padding:var(--pad);border-left:1px solid var(--line) }
+#hart h4 { margin:18px 0 10px }
+#hart .msg {
+  margin-top:16px;
+  padding:16px;border-left:3px solid var(--pass);background:var(--bg);font-size:14px;
+}
+#hart .msg:has(.tagw) { border-color:var(--warn) }
+#hart .msg strong { display:block;margin-bottom:4px;color:var(--pass) }
+#hart .msg .tagw { color:var(--warn) }
+
+/* Shell trace */
+.labbox .lhead label { display:flex;align-items:center;flex-wrap:wrap;gap:10px }
+.labbox select { background:var(--bg);max-width:100% }
+.labbox .shell-hint { padding:0 var(--pad) }
+.labbox .cmd { display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:18px var(--pad) }
+.labbox .cmd button { font:13px/1.5 var(--mono);white-space:pre-wrap;max-width:100%;padding:8px 10px }
+.labbox .shell-note { padding:0 var(--pad) var(--pad) }
+#tdoes { flex:1 1 32ch;color:var(--ink) }
+#cmdstatus { color:var(--acc);font:13px/1.5 var(--mono) }
+#cmdstatus:empty { display:none }
+.labbox .trace pre { font:13px/1.8 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0 }
+#tout { color:var(--acc2) }
+
+@media(max-width:920px) {
+  .labbox .lane { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .lane .node::after { display:none }
+  .labbox .ctrls { gap:8px }
+  #breset,#hstale { margin-left:0 }
+}
+@media(max-width:740px) {
+  .labbox .lgrid,.labbox .trace,.labbox .wb { grid-template-columns:minmax(0,1fr) }
+  .labbox :is(.lgrid,.trace)>div+div,#hart { border-left:none;border-top:1px solid var(--line) }
+  #hsteps { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;padding:10px }
+  #hsteps button { font-size:13px;grid-template-columns:21px 1fr 12px;padding:6px }
+  #hart { min-height:290px }
+  .labbox .gate { flex-direction:column;align-items:start;gap:5px;min-height:120px }
+}
+@media(max-width:520px) {
+  .labbox .ctrls { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .labbox .ctrls button { padding:8px 3px;font-size:13px }
+  #hstale { grid-column:1/-1 }
+  .labbox .lane { grid-template-columns:repeat(2,minmax(0,1fr));gap:2px }
+  .lane button.node { flex-direction:row;text-align:left;font-size:12px;padding:5px 3px;gap:6px }
+  .lane .node .n { flex:none;width:28px;height:28px;margin-bottom:0;font-size:12px }
+  .lane .node small { display:none }
+  #ikv { grid-template-columns:minmax(0,1fr);gap:2px }
+  #ikv dd+dt { margin-top:8px }
+  #hsteps button { display:flex;align-items:center;justify-content:space-between }
+  #hsteps span { display:none }
+  .labbox select { font-size:16px }
+}
