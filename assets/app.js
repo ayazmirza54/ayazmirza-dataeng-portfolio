@@ -211,7 +211,7 @@ const ICON={
  "user":'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
  "workflow":'<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>'};
 let plateId=0;
-function plate(d,h=230){
+function plate(d,h=230,w=560){
   const id="ar"+(++plateId),H=36,B=d.b.map(([x,y,w,t,i,k=""])=>({x,y,w,t,i,k}));
   const edges=d.e.map(([i,j])=>{const a=B[i],c=B[j],ay=a.y+H/2,cy=c.y+H/2,bad=a.k=="x"||c.k=="x"?" x":"";let p;
     if(c.x>=a.x+a.w){const x1=a.x+a.w,m=(x1+c.x)/2;p=`M${x1},${ay}H${m}V${cy}H${c.x-3}`}
@@ -219,14 +219,14 @@ function plate(d,h=230){
     return `<path class="ed${bad}" pathLength="1" d="${p}" marker-end="url(#${id+bad.trim()})"/>`}).join("");
   const arrow=(n,c)=>`<marker id="${n}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" style="fill:var(--${c})"/></marker>`;
   const cards=B.map(b=>`<g class="bn ${b.k}" transform="translate(${b.x} ${b.y})"><rect class="bx" width="${b.w}" height="${H}" rx="7"/><g class="bi" transform="translate(10 10) scale(.667)">${ICON[b.i]}</g><text class="bt" x="33" y="${H/2+1}" style="--c:${b.w/2-33}px">${esc(b.t)}</text></g>`).join("");
-  return `<svg viewBox="0 0 560 ${h}" role="img" aria-label="${esc(d.alt)}"><defs>${arrow(id,"acc")}${arrow(id+"x","red")}</defs>${edges}${cards}</svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(d.alt)}"><defs>${arrow(id,"acc")}${arrow(id+"x","red")}</defs>${edges}${cards}</svg>`;
 }
 
 // ---- about figure: photo if given, otherwise the career graph ----
 if(PHOTO_URL){$("portrait").innerHTML=`<img src="${esc(PHOTO_URL)}" alt="Portrait of Ayaz Mirza">`;$("figcap").textContent="Fig. 01 — Portrait"}
 else $("portrait").innerHTML=plate({alt:"Career as a job graph: Lucknow 2013, B.Tech 2015 to 2019, Wipro from 2019, telecom and banking clients, Senior Consultant now.",
-  b:[[170,40,220,"2013 · Lucknow","map-pin"],[170,120,220,"2015–19 · B.Tech CS","graduation-cap"],[170,200,220,"2019 · Wipro","briefcase","hl"],[40,290,200,"telecom client","radio-tower"],[320,290,200,"banking client","landmark"],[150,380,260,"now · Sr Consultant","briefcase","hl"],[150,460,260,"next role →","rocket"]],
-  e:[[0,1],[1,2],[2,3],[2,4],[3,5],[4,5],[5,6]]},530);
+  b:[[80,14,180,"2013 · Lucknow","map-pin"],[80,70,180,"2015–19 · B.Tech CS","graduation-cap"],[80,126,180,"2019 · Wipro","briefcase","hl"],[15,182,145,"telecom client","radio-tower"],[180,182,145,"banking client","landmark"],[80,238,180,"now · Sr Consultant","briefcase","hl"],[80,294,180,"next role →","rocket"]],
+  e:[[0,1],[1,2],[2,3],[2,4],[3,5],[4,5],[5,6]]},344,340);
 
 // ---- approach stepper ----
 const A=[
@@ -247,7 +247,7 @@ const A=[
   d:{alt:"EC2, Control Center, Datadog and CloudWatch feed a health-check script that posts to Teams.",b:[[20,22,130,"EC2","server"],[20,72,130,"Control Ctr","list-checks"],[20,122,130,"Datadog","bell"],[20,172,130,"CloudWatch","cloud"],[230,97,150,"healthcheck.sh","shield-check","hl"],[430,97,110,"Teams","message-square"]],e:[[0,4],[1,4],[2,4],[3,4],[4,5]]}},
  {n:"Recover",s:"A standby that's really there.",p:"Cold DR",cl:"RPO / last snapshot",cr:"State / cold until needed",
   t:"Cold DR: nothing runs in the second region until it's needed, but the snapshots, images and replicated S3 data are already there. This is the design I'm working on now.",
-  d:{alt:"Primary region is down; snapshots and the S3 replica restore a standby region.",b:[[20,40,150,"primary ✕","triangle-alert","x"],[20,150,150,"snapshots","cloud"],[220,150,140,"S3 replica","cloud"],[410,95,130,"standby","cloud","hl"]],e:[[1,3],[2,3]]}}
+  d:{alt:"Primary region is down; snapshots and the S3 replica restore a standby region.",b:[[20,40,150,"primary ✕","triangle-alert","x"],[20,150,150,"snapshots","cloud"],[20,95,150,"S3 replica","cloud"],[410,95,130,"standby","cloud","hl"]],e:[[1,3],[2,3]]}}
 ];
 $("stages").innerHTML=A.map((a,i)=>`<button role="tab" id="st${i}" aria-controls="stagepanel" aria-selected="${i==0}" tabindex="${i?-1:0}"><span class="lab">0${i+1}</span><span><b>${a.n}</b><small>${a.s}</small></span><i aria-hidden="true">${i?"·":"→"}</i></button>`).join("");
 const tabs=[...document.querySelectorAll("#stages button")];
@@ -361,7 +361,7 @@ function drawH(){
   $("hart").setAttribute("aria-live",htimer&&hi<5?"off":"polite"); // during a trace, announce only the result
   $("hsteps").innerHTML=HS.map((s,i)=>{const w=stale&&i>=3&&i<=hi&&(i==3||i==5);return `<li ${i==hi?'aria-current="step"':""} class="${i==hi?"cur":""} ${i<hi||(i==hi&&i==5)?(w?"warn":"done"):""}"><span>0${i+1}</span><b>${s.n}${i<hi||(i==hi&&i==5)?`<em class="sr"> ${w?"needs a look":"done"}</em>`:""}</b><i aria-hidden="true">${i<hi||(i==hi&&i==5)?(w?"!":"✓"):i==hi?"●":"·"}</i></li>`}).join("");
   const s=HS[hi],w=stale&&hi==3;let body;
-  if(hi==5)body=`<div class="msg">${stale?`<span class="tagw">NEEDS A LOOK</span>Morning health check: Datadog data is 47 min stale. EC2, Control Center and CloudWatch ok.`:`<span class="tagg">ALL GREEN</span>Morning health check: EC2 4/4 · Control Center ok · Datadog ok · CloudWatch ok.`}</div><p class="d" style="margin-top:12px">${stale?"One stale source turns the whole post amber. Green is only posted when every source is fresh.":"Posted once, in words the whole team can read."}</p>`;
+  if(hi==5)body=`<div class="msg">${stale?`<span class="tagw">NEEDS A LOOK</span> Morning health check: Datadog data is 47 min stale. EC2, Control Center and CloudWatch ok.`:`<span class="tagg">ALL GREEN</span> Morning health check: EC2 4/4 · Control Center ok · Datadog ok · CloudWatch ok.`}</div><p class="d" style="margin-top:12px">${stale?"One stale source turns the whole post amber. Green is only posted when every source is fresh.":"Posted once, in words the whole team can read."}</p>`;
   else body=`<p class="bigl ${w?"w":""}">${esc(w?s.sb:s.b)}</p><p class="d">${esc(w?s.sd:s.d)}</p>`;
   $("hart").innerHTML=`<div class="r lab"><span>Step 0${hi+1} / 06 · ${esc(s.n)}</span><span>${stale?"Stale metric injected":"Fixture"}</span></div><h4>${esc(s.h)}</h4>${body}`;
 }
@@ -421,9 +421,10 @@ function showPeek(a){
 }
 function placePeek(){
   const r=peekFor.getBoundingClientRect(),w=peek.offsetWidth,h=peek.offsetHeight,g=10;
-  const below=r.bottom+g+h<=innerHeight;
-  peek.style.left=Math.max(g,Math.min(r.left,innerWidth-w-g))+"px";
-  peek.style.top=(below?r.bottom+g:Math.max(g,r.top-g-h))+"px";
+  // on a full-width row, sit in its empty middle, so the preview doesn't cover the links below
+  const row=r.width>w*2,top=row?Math.min(r.top+(r.height-h)/2,innerHeight-h-g):r.bottom+g+h<=innerHeight?r.bottom+g:r.top-g-h;
+  peek.style.left=Math.max(g,row?r.left+(r.width-w)/2:Math.min(r.left,innerWidth-w-g))+"px";
+  peek.style.top=Math.max(g,top)+"px";
 }
 document.addEventListener("pointerover",e=>{const a=e.target.closest("a[data-peek]");if(a&&e.pointerType=="mouse"&&fine.matches&&a!=peekFor)showPeek(a)});
 document.addEventListener("pointerout",e=>{const a=e.target.closest("a[data-peek]");if(a&&!a.contains(e.relatedTarget))hidePeek()});

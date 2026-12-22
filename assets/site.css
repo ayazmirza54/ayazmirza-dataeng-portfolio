@@ -85,6 +85,7 @@ main .shead{margin-top:90px}
 }
 @media(max-width:370px){
   .bar .logo{font-size:0;gap:0}
+  .stats i{font-size:16px}
 }
 
 /* Interactive signal path */
@@ -121,7 +122,7 @@ main .shead{margin-top:90px}
   #demo-run,.stats strong,.study .links a,.bar .logo b{transition:transform .22s,color .22s,border-color .22s}
   #demo-run:active{transform:scale(.96)}
   .stats a:focus-visible strong,.study .links a:focus-visible{transform:translateY(-3px)}
-  .bar #nav a{position:relative;border-bottom-color:transparent}
+  .bar #nav a,.bar #nav a[aria-current=true]{position:relative;border-bottom-color:transparent}
   .bar #nav a::after{content:"";position:absolute;bottom:2px;left:15px;right:15px;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .2s}
   .bar #nav a:is(:hover,:focus-visible,[aria-current=true])::after{transform:scaleX(1)}
   @media(hover:hover){
@@ -158,9 +159,9 @@ main .shead{margin-top:90px}
 .labbox :focus-visible{outline-color:#88eaca}
 /* paper is white: print in light colours whatever the theme */
 @media print{
-  :root[data-mode]{color-scheme:light;--bg:#fff;--bg2:#f2f1ea;--ink:#141413;--body:#3a3a34;--mute:#5a625e;--mute2:#586862;--line:#e8e7dc;--line2:#cbcac0;--acc:#0e5c4a;--accs:rgba(14,92,74,.08);--box:#fff;--boxhl:#e3ece8;--red:#b42318}
+  :root,:root[data-mode]{color-scheme:light;--bg:#fff;--bg2:#f2f1ea;--ink:#141413;--body:#3a3a34;--mute:#5a625e;--mute2:#586862;--line:#e8e7dc;--line2:#cbcac0;--acc:#0e5c4a;--accs:rgba(14,92,74,.08);--box:#fff;--boxhl:#e3ece8;--red:#b42318}
   header{position:static}
-  #approach,#data,#automation,#playground,.demo-controls,.bar :is(button,nav){display:none}
+  #approach,#data,#automation,#playground,.demo-controls,.bar :is(button,nav),#copy{display:none!important}
   .impbar span{flex-grow:var(--g);print-color-adjust:exact}
-  .study,.job,.imp,.cert{break-inside:avoid}
+  .job,.imp,.cert,.study figure{break-inside:avoid}
 }

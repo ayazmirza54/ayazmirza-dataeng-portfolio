@@ -161,6 +161,14 @@ with sync_playwright() as p:
     assert pg.locator("#nav").is_visible() and pg.locator("#data").is_hidden() and pg.locator("#menu").is_hidden()
     pg.close()
 
+    # the decorative terrain failing must not take the labs with it
+    pg = b.new_page(); pg.route('**/terrain.js', lambda r: r.abort()); pg.goto(url)
+    assert pg.locator('#data').is_visible() and pg.locator('#mode').is_visible()
+    pg.emulate_media(media='print')
+    assert pg.locator('#mode').is_hidden() and pg.locator('#snd').is_hidden() and pg.locator('#data').is_hidden(), 'controls printed'
+    assert pg.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(255, 255, 255)', 'dark theme printed'
+    pg.close()
+
     # Essential routes work even when JavaScript is unavailable.
     pg = b.new_page(java_script_enabled=False, viewport={"width":320,"height":690})
     pg.goto(url)
