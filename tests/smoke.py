@@ -16,6 +16,7 @@ class H(SimpleHTTPRequestHandler):
         super().end_headers()
     def log_message(self, *a): pass
 
+ThreadingHTTPServer.request_queue_size = 128  # the default of 5 refuses connections when parts run side by side
 srv = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=str(root)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{srv.server_port}/"
