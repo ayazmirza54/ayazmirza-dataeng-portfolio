@@ -113,7 +113,7 @@
         for (let l = 0; l < LEVELS; l++) lines[l] += l === level ? char : " ";
       }
       if (any) for (let l = 0; l < LEVELS; l++) if (lines[l].trim()) {
-        ctx.globalAlpha = .1 + .4 * l / (LEVELS - 1);
+        ctx.globalAlpha = .06 + .2 * l / (LEVELS - 1);
         ctx.fillText(lines[l], 0, r * ROW);
       }
     }

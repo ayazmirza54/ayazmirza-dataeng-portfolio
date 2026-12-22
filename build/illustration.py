@@ -1,4 +1,5 @@
-"""Generate the hero drawing. Run with Python 3, no third-party packages."""
+"""Generate the hero drawing. Run with Python 3, no third-party packages.
+assets/hero.js animates the groups named base, load, transform, extract and cubes."""
 from pathlib import Path
 
 parts = []
@@ -47,7 +48,7 @@ emit('''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 500" fill="none
   <filter id="mint" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="-52"/><feColorMatrix type="saturate" values=".8"/></filter>
   <g id="dot"><circle r="11" fill="url(#light)"/><circle r="2" fill="#dffaff"/></g>
 </defs>
-<ellipse cx="320" cy="270" rx="290" ry="230" fill="url(#light)" opacity=".26"/>
+<g id="base"><ellipse cx="320" cy="270" rx="290" ry="230" fill="url(#light)" opacity=".26"/>
 <g mask="url(#edge)" stroke="#478aff" stroke-width=".9">''')
 
 # Route the input and output traces along isometric axes.
@@ -60,11 +61,15 @@ for flip in (1, -1):
         if i % 2 == 0:
             emit(f'<use href="#dot" x="{x+58}" y="{y-30+(x-60)/2}"/><use href="#dot" x="{x}" y="{180-i*8-(x-50)/2}"/>')
     emit('</g>')
-emit('</g>')
+emit('</g></g>')
+
+# A suspended grid of records over the top plane, back to front.
+records = [(320 + (2*i-row)*43, 107 + (row-2)*22 - (39 if i == row-i == 1 else 0))
+           for row in range(5) for i in range(3) if 0 <= row-i <= 2]
 
 # Data goes in blue and lands green.
-for y, tint in ((351, ' filter="url(#mint)"'), (253, ' filter="url(#mix)"'), (155, '')):
-    emit(f'<g transform="translate(320 {y})"{tint}><use href="#plate"/>')
+for y, name, tint in ((351, 'load', ' filter="url(#mint)"'), (253, 'transform', ' filter="url(#mix)"'), (155, 'extract', '')):
+    emit(f'<g id="{name}" transform="translate(320 {y})"{tint}><use href="#plate"/>')
     if y == 351:
         for i in range(3):
             emit(f'<use href="#surface" transform="translate(0 {-i*9}) scale(.64)" fill="#123394" stroke="#64d4ff" stroke-width="2"/>')
@@ -84,17 +89,15 @@ for y, tint in ((351, ' filter="url(#mint)"'), (253, ' filter="url(#mix)"'), (15
             emit(f'<path d="M{x} {z-9}v-92" stroke="#64cfff" stroke-dasharray="2 4" opacity=".85"/><use href="#dot" x="{x}" y="{z-9}"/>')
             emit(f'<path d="M{x} {z-18-abs(x)%37}v-17" stroke="#c3f8ff"/>')
         emit('<ellipse rx="104" ry="52" cy="-10" fill="url(#light)" opacity=".68"/>')
+    else:
+        for x, z in records:
+            emit(f'<path d="M{x-320} {z-y}v50" stroke="#bbfaff" opacity=".9" stroke-dasharray="2 3"/>')
     emit('</g>')
 
-# A suspended grid of records over the top plane.
-for row in range(5):
-    for i in range(3):
-        j = row - i
-        if 0 <= j <= 2:
-            x = 320 + (i-j)*43
-            y = 107 + (row-2)*22 - (39 if i == j == 1 else 0)
-            emit(f'<path d="M{x} {y}v50" stroke="#bbfaff" opacity=".9" stroke-dasharray="2 3"/><use href="#cube" x="{x}" y="{y}"/>')
+emit('<g id="cubes">')
+for x, y in records:
+    emit(f'<use href="#cube" x="{x}" y="{y}"/>')
 for x,y,k in [(232,71,.54),(393,50,.41),(295,37,.43),(418,91,.28),(258,95,.23),(363,78,.32)]:
     emit(f'<use href="#cube" transform="translate({x} {y}) scale({k})"/>')
-emit('</svg>')
+emit('</g></svg>')
 (Path(__file__).resolve().parents[1] / 'assets/pipeline.svg').write_text('\n'.join(parts)+'\n', encoding='utf-8')

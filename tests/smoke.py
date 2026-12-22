@@ -45,6 +45,13 @@ with sync_playwright() as p:
         assert pg.evaluate("document.documentElement.scrollWidth") <= w, f"{name}: horizontal overflow"
         assert pg.locator(".study").count() == 4
         assert pg.inner_text(".logo b") == "AM", "logo"
+        # the hero graphic moves, and its pause button stops it
+        pg.wait_for_selector(".diagram.alive")
+        running = "document.querySelector('.stage').getAnimations({subtree: true}).filter(a => a.playState == 'running').length"
+        wait(pg, running + " > 30")
+        pg.click("#motion"); wait(pg, running + " == 0")
+        assert pg.get_attribute("#motion", "aria-label") == "Play animation"
+        pg.click("#motion"); wait(pg, running + " > 30")
         # the ASCII background paints, and leaves the text it flows around clear
         pg.wait_for_selector(".ascii.on", state="attached")
         ink = pg.evaluate("""() => { const c = document.querySelector('.ascii'), b = c.getBoundingClientRect(), k = c.width / b.width, g = c.getContext('2d');
