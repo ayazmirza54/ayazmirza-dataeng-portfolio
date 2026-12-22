@@ -1,7 +1,7 @@
 /* Tools share a control bar, a status area and an inspection surface. */
 .labbox {
   --pad:clamp(14px,2.2vw,28px);
-  --pass:var(--acc2);
+  --pass:var(--acc);
   --warn:#ffca80;
   background:var(--bg2);
   border:1px solid var(--line2);
@@ -120,7 +120,7 @@
 #cmdstatus { color:var(--acc);font:13px/1.5 var(--mono) }
 #cmdstatus:empty { display:none }
 .labbox .trace pre { font:13px/1.8 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0 }
-#tout { color:var(--acc2) }
+#tout { color:var(--acc) }
 
 @media(max-width:920px) {
   .labbox .lane { grid-template-columns:repeat(4,minmax(0,1fr)) }

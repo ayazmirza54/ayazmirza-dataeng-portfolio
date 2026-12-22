@@ -363,7 +363,7 @@ if(EMAIL){$("mailbox").hidden=false;$("mailto").textContent=EMAIL;$("mailto").hr
   cards.forEach((c,i)=>c.querySelector(".hv").textContent="≈ "+fmt(hrs[i]));
   $("impdays").textContent=fmt(total/8);
   $("annual").textContent="≈ "+fmt(total)+" hrs";
-  const shade=i=>`background:color-mix(in srgb,var(--acc) ${i*100/(cards.length-1)}%,var(--acc2))`;
+  const shade=i=>`opacity:${(1-i*.15).toFixed(2)}`;
   $("impbar").innerHTML=hrs.map((h,i)=>`<span style="${shade(i)};--g:${h}"></span>`).join("");
   $("impkey").innerHTML=cards.map((c,i)=>`<li><i style="${shade(i)}"></i>${esc(c.querySelector("h3").textContent)} · ${fmt(hrs[i])} h</li>`).join("");
   const show=()=>{
@@ -380,7 +380,7 @@ document.querySelectorAll("[data-until]").forEach(e=>{if(Date.now()>Date.parse(e
 
 // ---- dark by default; light on request, remembered per browser ----
 const root=document.documentElement,mode=$("mode");
-const setMode=m=>{root.dataset.mode=m;document.querySelector('meta[name="theme-color"]').content=m==="light"?"#f7f9ff":"#080d17";mode.setAttribute("aria-label",`Switch to ${m=="light"?"dark":"light"} mode`)};
+const setMode=m=>{root.dataset.mode=m;document.querySelector('meta[name="theme-color"]').content=m==="light"?"#fbfbf8":"#0b1112";mode.setAttribute("aria-label",`Switch to ${m=="light"?"dark":"light"} mode`)};
 try{setMode(localStorage.getItem("mode")||"dark")}catch{setMode("dark")}
 mode.onclick=()=>{const m=root.dataset.mode=="light"?"dark":"light";setMode(m);sfx.toggle(m=="light");try{localStorage.setItem("mode",m)}catch{}};
 
