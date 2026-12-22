@@ -5,16 +5,17 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:86px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--mono);overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;margin:0;text-wrap:balance}
 h2{font-size:clamp(40px,5.2vw,64px);line-height:1;letter-spacing:-.02em}
+button,select,pre,code{font-family:var(--mono)}
 p{margin:0}a{color:inherit}
 .mono,.lab{font-family:"OpenMono Kinky",ui-monospace,monospace}
 .lab{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .acc{color:var(--acc)}
 .wrap{max-width:1264px;margin:0 auto;padding:0 clamp(18px,3.5vw,40px)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:550 15px var(--sans);text-decoration:none;cursor:pointer;border-radius:2px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:500 15px var(--mono);text-decoration:none;cursor:pointer;border-radius:2px}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
 .ul{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;font-weight:500}
 .shead{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:18px 0 0;margin-top:clamp(64px,7vw,100px)}
@@ -67,9 +68,9 @@ p{margin:0}a{color:inherit}
 .caps{display:grid;grid-template-columns:minmax(0,.5fr) minmax(0,1.5fr);gap:clamp(20px,4vw,56px);margin-top:clamp(48px,6vw,80px)}
 .caps h3{font-size:clamp(32px,3.6vw,44px);line-height:1}
 .cap{display:grid;grid-template-columns:30px minmax(0,.9fr) minmax(0,1.3fr);gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
-.cap span{font:12px "OpenMono Kinky",monospace;color:var(--mute);padding-top:3px}.cap b{font-weight:500}.cap p{font:15px/1.7 var(--sans);color:var(--body)}
+.cap span{font:12px "OpenMono Kinky",monospace;color:var(--mute);padding-top:3px}.cap b{font-weight:500}.cap p{font:13px/1.7 var(--mono);color:var(--body)}
 .edu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;background:var(--bg2);border:1px solid var(--line);padding:28px;margin-top:40px}
-.edu .lab{color:var(--acc)}.edu p{font:15px/1.8 var(--sans);margin:8px 0 18px}
+.edu .lab{color:var(--acc)}.edu p{font:13px/1.8 var(--mono);margin:8px 0 18px}
 @media(max-width:900px){.job,.caps,.edu{grid-template-columns:minmax(0,1fr)}.job .when{padding:0}.cap{grid-template-columns:30px minmax(0,1fr)}.cap p{grid-column:2}}
 
 /* engineering impact: hours handed back by automations. Each card's data-runs (per month) and data-min drive every number */
