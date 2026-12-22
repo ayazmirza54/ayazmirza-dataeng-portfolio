@@ -30,6 +30,16 @@ header{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px s
 .ctas{gap:14px;margin-top:32px}.btn{min-height:49px;background:var(--acc);color:var(--bg);border-color:var(--acc);border-radius:9px;gap:13px;padding:0 21px}.btn:hover{filter:brightness(1.08)}
 .mobile-cv{display:none}
 .diagram{--acc:#80afff;--load:#88eaca;position:relative}[data-mode=light] .diagram{--acc:#174fc7;--load:#0b6a53}.pipeline{width:100%;height:auto;display:block}
+.diagram.alive{container-type:inline-size}.alive .pipeline{opacity:0}
+.stage,.tier,.tier>*{position:absolute;inset:0}.tier>*,.sparks>*{width:100%;height:100%;inset:auto;will-change:transform}
+.sparks{mask-image:radial-gradient(48% 46% at 50% 50%,#000 60%,transparent)}.sparks>*{position:absolute}
+.tier,.alive .pulse-map g{translate:calc(var(--x,0)*var(--depth)*1px) calc(var(--y,0)*var(--depth)*1px);transition:translate .5s ease-out,filter .3s}
+.load .record{filter:hue-rotate(-52deg) saturate(.9)}
+.spark{border-radius:50%;background:radial-gradient(#effbff 14%,#62b4ff 34%,transparent 70%)}.spark.out{background:radial-gradient(#f0fff9 14%,#53d9a6 34%,transparent 70%)}
+.tier>.core{background:radial-gradient(closest-side,#9befffcc,#38a8ff55 45%,transparent)}
+.diagram:has(g:nth-child(1).lit) .extract,.diagram:has(g:nth-child(1).lit) .cubes,.diagram:has(g:nth-child(2).lit) .transform,.diagram:has(g:nth-child(3).lit) .load{filter:brightness(1.35)}
+#motion{position:absolute;right:0;bottom:0;width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:9px;background:none;cursor:pointer}
+#motion svg{width:14px;fill:var(--mute)}#motion:hover svg{fill:var(--ink)}
 .pulse-map{position:absolute;inset:0;width:100%;height:100%;font:14px var(--mono);fill:var(--body)}
 .pulse-map path{stroke:var(--acc);fill:none}.pulse-map circle,.pulse-map tspan{fill:var(--acc)}
 .pulse-map g:last-child :is(circle,tspan){fill:var(--load)}.pulse-map g:last-child path{stroke:var(--load)}
@@ -90,7 +100,7 @@ html{overflow-x:clip}
 @media print{
   :root,:root[data-mode]{color-scheme:light;--bg:#fff;--bg2:#f2f1ea;--ink:#141413;--body:#3a3a34;--mute:#5a625e;--mute2:#586862;--line:#e8e7dc;--line2:#cbcac0;--acc:#0e5c4a;--accs:rgba(14,92,74,.08);--box:#fff;--boxhl:#e3ece8;--red:#b42318}
   header{position:static}.ascii{display:none}
-  #approach,#data,#automation,#playground,.demo-controls,.bar :is(button,nav),#copy,#peek{display:none!important}
+  #approach,#data,#automation,#playground,.demo-controls,#motion,.bar :is(button,nav),#copy,#peek{display:none!important}
   .impbar span{flex-grow:var(--g);print-color-adjust:exact}
   .job,.imp,.cert,.study{break-inside:avoid}
 }
