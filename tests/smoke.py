@@ -16,6 +16,7 @@ class H(SimpleHTTPRequestHandler):
         super().end_headers()
     def log_message(self, *a): pass
 
+ThreadingHTTPServer.request_queue_size = 128  # the default of 5 refuses connections when parts run side by side
 srv = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=str(root)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{srv.server_port}/"
@@ -202,7 +203,7 @@ with sync_playwright() as p:
     # share card: 1200x630, and every image tag points at the copy GitHub serves from main
     pg.goto(url)
     tags = pg.evaluate("[...document.querySelectorAll('meta[property^=\"og:image\"][content^=\"http\"],meta[name=\"twitter:image\"]')].map(m => m.content)")
-    assert len(tags) == 3 and all(t.endswith("/ayazmirza-dataeng-portfolio/main/og.png") for t in tags), tags
+    assert len(tags) == 3 and all("/ayazmirza-dataeng-portfolio/main/og.png?v=" in t for t in tags), tags
     assert (root / "og.png").read_bytes()[16:24] == (1200).to_bytes(4, "big") + (630).to_bytes(4, "big"), "og.png is not 1200x630"
     b.close()
 

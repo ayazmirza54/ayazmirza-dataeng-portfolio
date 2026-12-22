@@ -1,15 +1,29 @@
 <!doctype html>
+<!-- The social card, made of the site's own parts: hero.js and ascii.js draw it. render.py takes the picture. -->
+<html lang="en" data-mode="dark">
 <meta charset="utf-8">
 <link rel="stylesheet" href="../assets/sections.css">
 <link rel="stylesheet" href="../assets/site.css">
 <style>
-body{display:grid;align-content:center;height:630px;padding-left:70px;background:var(--bg)}
-h1{font:400 116px/.98 var(--serif);letter-spacing:-.035em;margin:24px 0}
+body{margin:0;background:var(--bg)}
+main{position:relative;height:640px}
+.logo{position:absolute;left:64px;top:56px;gap:26px;font:32px var(--mono);color:var(--ink)}
+.logo b{width:60px;height:60px;margin-left:6px;font-size:39px;outline-width:2px;outline-offset:4px}
+.hero h1{position:absolute;left:62px;top:172px;margin:0;font:400 132px/.98 var(--serif);letter-spacing:-.035em;color:var(--ink)}
 em{font-style:italic;white-space:nowrap;color:var(--acc)}
-img{position:absolute;width:670px;right:-32px;top:54px}
-p{font:22px var(--mono);color:var(--body)}
+.skills{position:absolute;left:64px;top:500px;margin:0;font:36px var(--mono);color:var(--ink)}
+.diagram{position:absolute;width:660px;right:-46px;top:62px}
+.pulse-map,#motion{display:none}
 </style>
-<p>ayazmirza.dev</p>
-<h1>Ayaz Mirza<br><em>Data Engineer</em></h1>
-<p>Ab Initio · AWS · SQL</p>
-<img src="../assets/pipeline.svg" alt="">
+<main class="hero">
+  <div class="logo"><b>AM</b>ayazmirza.dev</div>
+  <h1>Ayaz Mirza<br><em>Data Engineer</em></h1>
+  <p class="skills">Ab Initio · AWS · SQL</p>
+  <div class="diagram"><img class="pipeline" src="../assets/pipeline.svg" alt=""><svg class="pulse-map"><g/><g/><g/></svg></div>
+  <!-- ascii.js and hero.js look these up -->
+  <i class="shead" style="position:absolute;left:64px"></i><button id="demo-run" hidden></button>
+  <i id="about" style="position:absolute;top:640px"></i><i id="contact" style="position:absolute;top:640px"></i>
+</main>
+<script src="../assets/ascii.js"></script>
+<script src="../assets/hero.js"></script>
+</html>
