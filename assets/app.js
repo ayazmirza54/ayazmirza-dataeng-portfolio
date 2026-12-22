@@ -242,8 +242,8 @@ const A=[
  {n:"Build",s:"Make reruns safe.",p:"Load pattern",cl:"Write / staging first",cr:"Then / swap",
   t:"Load into staging and swap at the end, so a rerun after a failure doesn't leave half a day's data behind.",
   d:{alt:"Input goes through the Ab Initio graph into staging, then is swapped into the target.",b:[[20,95,90,"input","file-text"],[140,95,110,"graph","workflow","hl"],[280,95,110,"staging","database"],[420,95,120,"target","database"]],e:[[0,1],[1,2],[2,3]]}},
- {n:"Watch",s:"Nobody posts screenshots.",p:"Health check",cl:"Sources / four dashboards",cr:"Output / one summary",
-  t:"Health checks were screenshots posted by hand. I'm replacing them with a script that reads the same sources and posts one honest summary.",
+ {n:"Watch",s:"One summary, not screenshots.",p:"Health check",cl:"Sources / four dashboards",cr:"Output / one summary",
+  t:"Our health checks are screenshots posted by hand. I'm replacing them with a script that reads the same sources and posts one honest summary.",
   d:{alt:"EC2, Control Center, Datadog and CloudWatch feed a health-check script that posts to Teams.",b:[[20,22,130,"EC2","server"],[20,72,130,"Control Ctr","list-checks"],[20,122,130,"Datadog","bell"],[20,172,130,"CloudWatch","cloud"],[230,97,150,"healthcheck.sh","shield-check","hl"],[430,97,110,"Teams","message-square"]],e:[[0,4],[1,4],[2,4],[3,4],[4,5]]}},
  {n:"Recover",s:"A standby that's really there.",p:"Cold DR",cl:"RPO / last snapshot",cr:"State / cold until needed",
   t:"Cold DR: nothing runs in the second region until it's needed, but the snapshots, images and replicated S3 data are already there. This is the design I'm working on now.",
@@ -348,7 +348,7 @@ drawLane();drawInsp();counters();
 
 // ---- health-check walkthrough ----
 const HS=[
- {n:"Trigger",h:"The schedule",b:"Scheduled run starts healthcheck.sh",d:"Same checks the team used to screenshot by hand, in the same order."},
+ {n:"Trigger",h:"The schedule",b:"Scheduled run starts healthcheck.sh",d:"The same checks the team screenshots by hand, in the same order."},
  {n:"EC2 hosts",h:"Hosts",b:"4 / 4 Ab Initio hosts running",d:"Disk and memory under threshold on every host."},
  {n:"Control Center",h:"Overnight jobs",b:"All overnight jobs completed",d:"No failed or late jobs in Control Center."},
  {n:"Datadog",h:"Monitors",b:"No monitors in alert",d:"Latest datapoint 2 minutes old.",

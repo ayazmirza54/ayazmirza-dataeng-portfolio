@@ -152,7 +152,7 @@ header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 9
   </div>
   <div class="stats">
     <a href="#experience"><strong id="years">7 years</strong><span>Data engineering at Wipro</span></a>
-    <a href="#impact"><strong id="annual">≈ 558 hrs</strong><span>Estimated savings per year</span></a>
+    <a href="#impact"><strong id="annual">≈ 318 hrs</strong><span>Estimated savings per year</span></a>
     <a href="#achievements"><strong>2 credentials</strong><span>Google Cloud</span></a>
     <a href="#playground"><strong>Playground <i aria-hidden="true">↗</i></strong><span>Explore tools and demos</span></a>
   </div>
@@ -173,7 +173,7 @@ header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 9
     <div class="big">
       <h2 id="about-title">My favorite part of a pipeline is what happens when it breaks.</h2>
       <p>I’m a Senior Consultant at Wipro, based in Lucknow. I started in telecom in 2019, building and supporting Ab Initio jobs. In late 2025 I joined a banking client’s platform team, where I run Ab Initio on AWS.</p>
-      <p>I’ve led a team and built scripts to restart jobs, automate morning checks and warn upstream teams when files arrive late. On weekends I build open-source tools and write about engineering.</p>
+      <p>I’ve led a team and built scripts to restart jobs, take backups and warn upstream teams when files arrive late. On weekends I build open-source tools and write about engineering.</p>
       <a class="ul" href="#experience">See my experience ↓</a>
     </div>
   </div>
@@ -222,9 +222,9 @@ header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 9
 </style>
 <section class="wrap" id="impact" aria-labelledby="impact-title">
   <div class="shead lab"><span><span class="acc">02</span> — Engineering impact</span><span>Ledger / hours handed back</span></div>
-  <div class="intro"><h2 id="impact-title">Hours handed back<br><em>to the team.</em></h2><p>I automated five recurring tasks. To estimate annual time saved, I multiplied the minutes each task took by its monthly frequency and then by 12.</p></div>
+  <div class="intro"><h2 id="impact-title">Hours handed back<br><em>to the team.</em></h2><p>I automated four recurring tasks. To estimate annual time saved, I multiplied the minutes each task took by its monthly frequency and then by 12.</p></div>
   <div class="imptop">
-    <div><div class="imptotal"><span id="imptotal">≈ 558</span><small>hours a year</small></div><p class="impsub">About <b id="impdays">70</b> working days, no longer spent on screenshots, restarts and checks.</p></div>
+    <div><div class="imptotal"><span id="imptotal">≈ 318</span><small>hours a year</small></div><p class="impsub">About <b id="impdays">40</b> working days, no longer spent on restarts, backups and server checks.</p></div>
     <div><div class="impbar" id="impbar" aria-hidden="true"></div><ul class="impkey" id="impkey" aria-hidden="true"></ul></div>
   </div>
   <div class="imps">
@@ -234,29 +234,29 @@ header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 9
       <dl><dt>Before</dt><dd>A failed job waited for someone to read the log, restart it and watch it through.</dd><dt>After</dt><dd>Known failures restart themselves; the job owner gets the log line that caused it.</dd></dl>
       <p class="basis lab">12× a month · 25 min each</p>
     </article>
-    <article class="imp" data-runs="30" data-min="40">
-      <div class="imph"><span class="lab"><span class="acc">02</span> / Shell · Datadog · CloudWatch · Teams</span><b class="hrs"><span class="hv">≈ 240</span> h/yr</b></div>
-      <h3>Server health check</h3>
-      <dl><dt>Before</dt><dd>Every morning: screenshots of EC2, Control Center, Datadog and CloudWatch, posted to Teams by hand.</dd><dt>After</dt><dd>A script gathers the same checks and posts the summary to Teams.</dd></dl>
-      <p class="basis lab">30× a month · 40 min each</p>
-    </article>
     <article class="imp" data-runs="4" data-min="60">
-      <div class="imph"><span class="lab"><span class="acc">03</span> / AWS CLI · cron</span><b class="hrs"><span class="hv">≈ 48</span> h/yr</b></div>
+      <div class="imph"><span class="lab"><span class="acc">02</span> / AWS CLI · cron</span><b class="hrs"><span class="hv">≈ 48</span> h/yr</b></div>
       <h3>S3 &amp; EC2 backups</h3>
       <dl><dt>Before</dt><dd>Snapshots and S3 copies taken by hand, when someone remembered.</dd><dt>After</dt><dd>Scheduled EC2 snapshots and S3 syncs, with a message when one fails.</dd></dl>
       <p class="basis lab">4× a month · 60 min each</p>
     </article>
     <article class="imp" data-runs="60" data-min="10">
-      <div class="imph"><span class="lab"><span class="acc">04</span> / Shell · Datadog</span><b class="hrs"><span class="hv">≈ 120</span> h/yr</b></div>
+      <div class="imph"><span class="lab"><span class="acc">03</span> / Shell · Datadog</span><b class="hrs"><span class="hv">≈ 120</span> h/yr</b></div>
       <h3>Server monitoring</h3>
       <dl><dt>Before</dt><dd>Disk, CPU and memory checked on each server, twice a day.</dd><dt>After</dt><dd>Thresholds alert the team; nobody logs in just to look.</dd></dl>
       <p class="basis lab">60× a month · 10 min each</p>
     </article>
     <article class="imp" data-runs="30" data-min="15">
-      <div class="imph"><span class="lab"><span class="acc">05</span> / Shell · S3 · Teams / email</span><b class="hrs"><span class="hv">≈ 90</span> h/yr</b></div>
+      <div class="imph"><span class="lab"><span class="acc">04</span> / Shell · S3 · Teams / email</span><b class="hrs"><span class="hv">≈ 90</span> h/yr</b></div>
       <h3>Missing-file alerts</h3>
       <dl><dt>Before</dt><dd>A missing source file was found when the batch failed on it.</dd><dt>After</dt><dd>If a file hasn't landed by its cutoff, the source POC is alerted before the batch runs.</dd></dl>
       <p class="basis lab">30× a month · 15 min each</p>
+    </article>
+    <article class="imp ai">
+      <div class="imph"><span class="lab"><span class="acc">05</span> / Shell · Datadog · CloudWatch · Teams</span><b class="hrs">not counted</b></div>
+      <h3>Server health check <span class="lab">in progress</span></h3>
+      <dl><dt>Today</dt><dd>Every morning: screenshots of EC2, Control Center, Datadog and CloudWatch, posted to Teams by hand.</dd><dt>Next</dt><dd>A script that gathers the same checks and posts the summary to Teams.</dd></dl>
+      <p class="basis"><a class="ul" href="#automation">See how it will work ↓</a></p>
     </article>
     <article class="imp ai">
       <div class="imph"><span class="lab"><span class="acc">06</span> / Gemini · FastAPI · Next.js</span><b class="hrs">not counted</b></div>
@@ -265,7 +265,7 @@ header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 9
       <p class="basis"><a class="ul" href="https://factory-os-night-watch.vercel.app" rel="noopener">Night Watch demo ↗</a></p>
     </article>
   </div>
-  <p class="impnote">Estimates, not timesheets: times a month × minutes each × 12. The AI prototype runs on synthetic data, so it isn't in the total.</p>
+  <p class="impnote">Estimates, not timesheets: times a month × minutes each × 12. The health check isn't finished and the AI prototype runs on synthetic data, so neither is in the total.</p>
 </section>
 
 <section class="wrap" id="experience" aria-labelledby="experience-title">
@@ -488,7 +488,7 @@ svg .ed.x{stroke:var(--red)}
 </style>
 <section class="wrap" id="automation" aria-labelledby="automation-title">
   <div class="shead lab"><span><span class="acc">07</span> — Automation</span><span>Lab 02 / scripted</span></div>
-  <div class="intro"><h2 id="automation-title">Automate a morning<br>health check.</h2><p>Step through the checks I automated at Wipro. This demo uses sample values for the systems my team used to check by hand.</p></div>
+  <div class="intro"><h2 id="automation-title">Automate a morning<br>health check.</h2><p>Step through the morning checks I’m automating at Wipro. This demo uses sample values for the systems my team checks by hand today.</p></div>
   <div class="labbox">
     <div class="lhead"><div><span class="lab">Health-check workbook / fixture</span><h3>Morning health check</h3><p style="color:#becacb;font-size:14.5px;margin-top:4px">A scripted walk-through. Nothing here connects to a real system.</p></div></div>
     <div class="wb">

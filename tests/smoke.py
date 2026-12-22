@@ -56,7 +56,7 @@ with sync_playwright() as p:
             assert pg.get_attribute("#snd", "aria-pressed") == "true"
             assert pg.locator("#mailbox").is_visible() and pg.locator("#contact .resume").is_visible(), "email/résumé hidden"
         assert pg.locator("#live li").count() == 4 and pg.locator("#curl").count() == 1
-        assert pg.locator("#annual").inner_text() == "≈ 558 hrs"
+        assert pg.locator("#annual").inner_text() == "≈ 318 hrs"
         assert pg.locator(".pipeline").evaluate("img=>img.complete && img.naturalWidth>0")
         # Check the sample, including keyboard activation and a mid-run mute.
         pg.focus("#demo-run")
@@ -81,9 +81,9 @@ with sync_playwright() as p:
             assert pg.locator("#nav").is_hidden()
         # impact: total and per-card hours are worked out from each card's runs × minutes
         pg.locator("#impact").scroll_into_view_if_needed()
-        wait(pg, "document.querySelector('#imptotal').textContent == '≈ 558'")
+        wait(pg, "document.querySelector('#imptotal').textContent == '≈ 318'")
         assert pg.evaluate("[...document.querySelectorAll('#impact .imp[data-runs]')].every(c => c.querySelector('.hv').textContent == '≈ ' + Math.round(c.dataset.runs*c.dataset.min/5))")
-        assert pg.locator("#impbar span").count() == 5 and pg.locator("#impkey li").count() == 5
+        assert pg.locator("#impbar span").count() == 4 and pg.locator("#impkey li").count() == 4
         # achievements: both credentials, each with a Credly verify link
         assert pg.locator("#achievements .cert").count() == 2
         assert pg.locator('#achievements a[href^="https://www.credly.com/badges/"]').count() == 2
