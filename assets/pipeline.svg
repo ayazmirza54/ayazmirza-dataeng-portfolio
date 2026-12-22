@@ -34,7 +34,7 @@
     <path class="signal" d="M28 17l-54 30h-44l-69 38" stroke="#b3ffdc" stroke-width="2"/>
     <use href="#port" x="-139" y="85"/>
   </g>
-  <style>@media(prefers-reduced-motion:no-preference){.signal{stroke-dasharray:10 180;animation:stream 4s linear infinite}@keyframes stream{to{stroke-dashoffset:-190}}}</style>
+  <style>@media(prefers-reduced-motion:no-preference){.signal{stroke-dasharray:10 180;animation:stream 4s linear 1}@keyframes stream{to{stroke-dashoffset:-190}}}</style>
 </defs>
 <ellipse fill="url(#halo)" cx="280" cy="255" rx="270" ry="235"/>
 <rect x="10" y="10" width="540" height="460" fill="url(#points)"/>

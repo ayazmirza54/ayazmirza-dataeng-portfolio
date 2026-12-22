@@ -1,7 +1,8 @@
-# Renders the share card (og.png) and apple-touch-icon.png. Run: python3 build/render.py [chrome path]
+# Renders the share card (og.png) and apple-touch-icon.png. Run: python3 build/render.py [chrome path]   (needs: pip install playwright pillow)
 # 1. screenshots the site itself, desktop and phone, light mode, hero loaded -> build/shots/
 # 2. drops them into the device frames in build/og.html and screenshots that at 1200x630
 import pathlib, sys
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -28,4 +29,6 @@ with sync_playwright() as p:
     pg.goto((root / "build/og.html").as_uri()); pg.set_content(icon); pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(300)
     pg.screenshot(path=root / "apple-touch-icon.png")
     b.close()
+# 256 colours are enough for the card and cut its size by more than half
+Image.open(root / "og.png").convert("RGB").quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save(root / "og.png", optimize=True)
 print("ok")

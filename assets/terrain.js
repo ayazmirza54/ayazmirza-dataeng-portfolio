@@ -38,8 +38,13 @@
       }
     }
   }
+  // Repaint once a resize settles, not on every frame of it.
+  const timers = new Map();
   const observer = new ResizeObserver(entries => {
-    for (const entry of entries) paint(entry.target);
+    for (const {target} of entries) {
+      clearTimeout(timers.get(target));
+      timers.set(target, setTimeout(paint, 120, target));
+    }
   });
   document.querySelectorAll(".terrain").forEach(canvas => observer.observe(canvas));
 })();
