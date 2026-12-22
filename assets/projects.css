@@ -60,8 +60,8 @@
   border-radius:12px;
 }
 #studies .fighead {padding:12px 16px;border-bottom:1px solid var(--line)}
-#studies .note .acc {color:var(--acc2)}
-#studies .note {border-left:2px solid var(--acc2);padding-left:16px;margin-top:20px}
+#studies .note .acc {color:var(--acc)}
+#studies .note {border-left:2px solid var(--acc);padding-left:16px;margin-top:20px}
 #studies .note p {font-size:15px;color:var(--body);max-width:60ch;margin-top:4px}
 /* The terminal command remains selectable if clipboard access is blocked. */
 #live a,#live .terminal-card {

@@ -25,7 +25,7 @@ Keep the email, résumé and annual total in index.html in sync with assets/app.
 
 - **Add a project link with a preview:** put a 640x400 screenshot in `assets/previews/<name>.webp`, then add `data-peek="<name>"` to the link in `index.html`, or `"<name>"` as the last item in `L` (live experiments) in `assets/app.js`.
 - **Projects** are the `.study` cards in `index.html`. Each card's diagram is drawn from the entry in `D` (`assets/app.js`) named by its `data-plate`.
-- **Colours** are the variables at the top of `assets/site.css`. There are two accents: `--acc` (blue) for things you can use, such as links, buttons and focus, and `--acc2` (sage green) for emphasis and results. The hero follows the same idea: data goes in blue and lands green.
+- **Colours** are the variables at the top of `assets/site.css`. The site has one accent, green (`--acc`). Blue is used only in the hero graphic, set on `.diagram`.
 - **Sounds** are synthesized in `assets/app.js` (search `sfx`): each one is a few lines of tones and noise, so tweak pitch (`f`), length (`d`) and volume (`g`) there. Off by default; the speaker button turns them on and the choice is remembered.
 - **Lofi music** is generated live in `assets/app.js` (search `lofi`): chord progressions are MIDI numbers in `PROGS`, tempo is `BPM`, overall level is the `1.4` fade-in target in `start()`. Separate from the sound effects, off by default, pauses with the tab, choice remembered.
 - **Diagrams** are boxes `[x, y, width, label, icon, kind]` and edges `[from, to]` in `assets/app.js`, drawn as plain SVG by `plate()`. Kind is empty, `hl` (highlight) or `x` (failure). To use a new icon, paste its inner SVG from [Lucide](https://lucide.dev) into `ICON`.

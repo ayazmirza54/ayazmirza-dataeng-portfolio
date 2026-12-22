@@ -40,8 +40,8 @@ p{margin:0}a{color:inherit}
 .stages button:focus-visible{outline:2px solid var(--acc)}
 .stages b{font:400 24px/1.1 "Instrument Serif",serif}
 .stages small{display:block;font-size:12.5px;color:var(--mute)}
-.stages [aria-selected=true]{background:var(--bg2);border-left-color:var(--acc2)}
-.stages [aria-selected=true] b{color:var(--acc2)}
+.stages [aria-selected=true]{background:var(--bg2);border-left-color:var(--acc)}
+.stages [aria-selected=true] b{color:var(--acc)}
 .stages i{font-style:normal;color:var(--mute2);text-align:right}
 .plate{background:var(--bg2);border:1px solid var(--line)}
 .plate .ph{display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -50,10 +50,10 @@ p{margin:0}a{color:inherit}
 .plate .pc span:last-child{color:var(--mute)}
 .ptext{font-size:16.8px;color:var(--body);margin-top:18px;max-width:62ch}
 .bn .bx{fill:var(--box);stroke:var(--line2)}
-.bn.hl .bx{fill:var(--boxhl);stroke:var(--acc2)}
+.bn.hl .bx{fill:var(--boxhl);stroke:var(--acc)}
 .bn.x .bx{stroke:var(--red);stroke-dasharray:4 3}
 .bn .bi{fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.bn.hl .bi{stroke:var(--acc2)}.bn.x .bi{stroke:var(--red)}
+.bn.hl .bi{stroke:var(--acc)}.bn.x .bi{stroke:var(--red)}
 .bn .bt{font:12px var(--mono);fill:var(--ink);dominant-baseline:central}
 .ed{fill:none;stroke:var(--acc);stroke-width:1.3;stroke-linejoin:round}.ed.x{stroke:var(--red)}
 @media(max-width:600px){.fig1,.bn .bi{display:none}.bn .bt{font-size:17px;text-anchor:middle;transform:translateX(var(--c))}}
@@ -87,7 +87,7 @@ p{margin:0}a{color:inherit}
 .imp{background:var(--bg);padding:clamp(18px,2.2vw,26px);display:flex;flex-direction:column;transition:background-color .2s}
 .imp:hover{background:var(--bg2)}
 .imph{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.hrs{font:500 14px "OpenMono Kinky",monospace;color:var(--acc2);white-space:nowrap;flex:none}
+.hrs{font:500 14px "OpenMono Kinky",monospace;color:var(--acc);white-space:nowrap;flex:none}
 .imp h3{font-size:clamp(26px,2.2vw,32px);line-height:1.1;margin:14px 0 12px}
 .imp dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:0;font-size:15px}
 .imp dt{font:12px "OpenMono Kinky",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding-top:3px}
@@ -105,11 +105,11 @@ p{margin:0}a{color:inherit}
 .seal{width:150px;height:150px}
 .seal .rim{fill:var(--box);stroke:var(--line2);stroke-width:1.2}
 .seal .ring{fill:none;stroke:var(--acc);stroke-width:1;stroke-dasharray:2 3}
-.seal .core{fill:var(--boxhl);stroke:var(--acc2);stroke-width:1.4}
+.seal .core{fill:var(--boxhl);stroke:var(--acc);stroke-width:1.4}
 .seal .rt{font:600 7.8px "OpenMono Kinky",monospace;letter-spacing:.14em;fill:var(--mute);text-transform:uppercase}
 .seal .big{font:400 40px "Instrument Serif",Georgia,serif;fill:var(--ink);letter-spacing:-.02em}
 .seal .big em{fill:var(--acc)}
-.seal .sm{font:8.5px "OpenMono Kinky",monospace;letter-spacing:.12em;fill:var(--acc2)}
+.seal .sm{font:8.5px "OpenMono Kinky",monospace;letter-spacing:.12em;fill:var(--acc)}
 .seal .spin{transform-origin:80px 80px;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .cert:hover .seal .spin{transform:rotate(-40deg)}
 .cert h3{font-size:clamp(24px,2.4vw,30px);line-height:1.08;margin:8px 0 6px}
@@ -120,7 +120,7 @@ p{margin:0}a{color:inherit}
 .cert dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:16px 0 0;font:12.5px "OpenMono Kinky",monospace}
 .cert dt{color:var(--mute);text-transform:uppercase;letter-spacing:.04em;font-size:12px;align-self:center}
 .cert dd{margin:0}
-.valid{display:inline-flex;align-items:center;gap:6px;color:var(--acc2)}.valid::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc2);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc2) 14%,transparent)}
+.valid{display:inline-flex;align-items:center;gap:6px;color:var(--acc)}.valid::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 14%,transparent)}
 .cert .ul{display:inline-block;margin-top:16px}
 .morebadges{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px;font:13px "OpenMono Kinky",monospace;color:var(--mute)}
 @media(max-width:980px){.certs{grid-template-columns:minmax(0,1fr)}}
