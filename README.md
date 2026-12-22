@@ -15,7 +15,7 @@ assets/fonts/         self-hosted fonts: Instrument Serif for headings, OpenMono
 assets/previews/      project screenshots, in the cards and when hovering a link (webp: 1280x800 in the cards, 640x400 for hover-only previews)
 vercel.json           security headers (CSP), caching, redirects
 404.html, robots.txt, sitemap.xml, llms.txt, og.png, favicon.svg, apple-touch-icon.png
-build/                illustration.py draws the hero; render.py makes og.png and the touch icon from og.html
+build/                illustration.py draws the hero; render.py makes og.png from og.html
 tests/smoke.py        end-to-end check, run with the real headers; GitHub Actions runs it on every pull request
 ```
 

@@ -44,6 +44,7 @@ with sync_playwright() as p:
         pg.goto(url); pg.wait_for_load_state("networkidle")
         assert pg.evaluate("document.documentElement.scrollWidth") <= w, f"{name}: horizontal overflow"
         assert pg.locator(".study").count() == 4
+        assert pg.inner_text(".logo b") == "AM", "logo"
         assert pg.evaluate("[...document.querySelectorAll('body, #nav a, .btn, button, select')].every(el => getComputedStyle(el).fontFamily.includes('OpenMono Kinky')) && document.fonts.check('40px \"Instrument Serif\"')"), "fonts"
         assert pg.evaluate("[...document.fonts].some(f => f.family.includes('OpenMono') && f.status == 'loaded')"), "mono font not loaded"
         if name == "desktop":
