@@ -45,6 +45,12 @@ with sync_playwright() as p:
         assert pg.evaluate("document.documentElement.scrollWidth") <= w, f"{name}: horizontal overflow"
         assert pg.locator(".study").count() == 4
         assert pg.inner_text(".logo b") == "AM", "logo"
+        # the ASCII background paints, and leaves the text it flows around clear
+        pg.wait_for_selector(".ascii.on", state="attached")
+        ink = pg.evaluate("""() => { const c = document.querySelector('.ascii'), b = c.getBoundingClientRect(), k = c.width / b.width, g = c.getContext('2d');
+            const n = r => { const d = g.getImageData((r.left - b.left) * k, (r.top - b.top) * k, r.width * k, r.height * k).data; let s = 0; for (let i = 3; i < d.length; i += 4) s += d[i] > 0; return s };
+            return [n(b), (() => { const t = document.createRange(); t.selectNodeContents(document.querySelector('.lede')); return [...t.getClientRects()].reduce((a, r) => a + n(r), 0) })()] }""")
+        assert ink[0] > 500 and ink[1] == 0, f"ascii background {ink}"
         assert pg.evaluate("[...document.querySelectorAll('body, #nav a, .btn, button, select')].every(el => getComputedStyle(el).fontFamily.includes('OpenMono Kinky')) && document.fonts.check('40px \"Instrument Serif\"')"), "fonts"
         assert pg.evaluate("[...document.fonts].some(f => f.family.includes('OpenMono') && f.status == 'loaded')"), "mono font not loaded"
         if name == "desktop":

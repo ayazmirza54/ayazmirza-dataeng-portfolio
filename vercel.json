@@ -30,7 +30,7 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }]
     },
     {
-      "source": "/assets/(app.js|labs.js|site.css|sections.css|projects.css|labs.css)",
+      "source": "/assets/(app.js|labs.js|ascii.js|site.css|sections.css|projects.css|labs.css)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
     }
   ]
