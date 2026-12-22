@@ -37,7 +37,7 @@ with sync_playwright() as p:
         pg.goto(url); pg.wait_for_load_state("networkidle")
         assert pg.evaluate("document.documentElement.scrollWidth") <= w, f"{name}: horizontal overflow"
         assert pg.locator(".study").count() == 4
-        assert pg.evaluate("[...document.querySelectorAll('body, p, #nav a, .btn')].every(el => getComputedStyle(el).fontFamily.includes('OpenMono Kinky')) && document.fonts.check('40px \"Instrument Serif\"')"), "fonts"
+        assert pg.evaluate("[...document.querySelectorAll('body, #nav a, .btn')].every(el => getComputedStyle(el).fontFamily.includes('Inter')) && document.fonts.check('40px \"Instrument Serif\"')"), "fonts"
         assert pg.evaluate("[...document.fonts].some(f => f.family.includes('OpenMono') && f.status == 'loaded')"), "mono font not loaded"
         if name == "desktop":
             # sound on for the rest of the run, so every sound hook executes
@@ -66,7 +66,7 @@ with sync_playwright() as p:
         if name == "mobile":
             pg.click("#menu")
             pg.keyboard.press("Tab")
-            assert pg.evaluate("document.activeElement.hash") == "#about"
+            assert pg.evaluate("document.activeElement.hash") == "#work"
             pg.keyboard.press("Escape")
             assert pg.locator("#nav").is_hidden() and pg.evaluate("document.activeElement.id") == "menu"
             pg.click("#menu")
@@ -139,7 +139,7 @@ with sync_playwright() as p:
     pg = b.new_page()
     for path in ["404.html", "robots.txt", "sitemap.xml", "llms.txt", "og.png", "favicon.svg", "apple-touch-icon.png", "AyazMirzaResume.pdf"]:
         assert pg.request.get(url + path).ok, path
-    pg.goto(url + "404.html"); assert "No file" in pg.text_content("h1")
+    pg.goto(url + "404.html"); assert "Page not found" in pg.text_content("h1")
     # share card: 1200x630, and every image tag points at the copy GitHub serves from main
     pg.goto(url)
     tags = pg.evaluate("[...document.querySelectorAll('meta[property^=\"og:image\"][content^=\"http\"],meta[name=\"twitter:image\"]')].map(m => m.content)")

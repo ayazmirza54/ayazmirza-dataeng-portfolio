@@ -1,0 +1,178 @@
+/* Project navigation and case studies */
+.study-index {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(12px,2vw,24px);
+  margin-bottom:clamp(28px,4vw,48px);
+}
+.study-index a {
+  text-decoration:none;
+  border-radius:12px;
+}
+.study-index img {
+  display:block;
+  width:100%;
+  height:auto;
+  background:var(--bg2);
+  border:1px solid var(--line2);
+  border-radius:12px;
+}
+.study-index a > span {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-weight:600;
+  margin-top:10px;
+}
+.study-index span span,
+.study-index a:is(:hover,:focus-visible) {color:var(--acc)}
+.study-index small {display:block;color:var(--mute);font-size:14px}
+.study-index a:is(:hover,:focus-visible) img {border-color:var(--acc)}
+
+#studies .study {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(22px,5vw,72px);
+  border-top:1px solid var(--line);
+  padding-block:clamp(32px,4vw,56px);
+}
+#studies .study:last-of-type {padding-bottom:0}
+#studies .study:target {border-top-color:var(--acc)}
+#studies .study h3 {
+  margin:14px 0;
+  font-size:clamp(38px,4vw,54px);
+  line-height:1.05;
+  letter-spacing:-.025em;
+}
+#studies .sub {
+  font-weight:600;
+  line-height:1.45;
+  font-size:clamp(17px,1.5vw,20px);
+  margin:0 0 10px;
+  text-wrap:pretty;
+}
+#studies .desc {
+  color:var(--body);
+  font:16px/1.65 var(--sans,system-ui);
+  max-width:62ch;
+}
+#studies .stack {
+  font:13px/1.7 var(--mono);
+  color:var(--mute);
+  margin:16px 0 20px;
+}
+#studies .links {display:flex;gap:8px 18px;flex-wrap:wrap}
+#studies .links a {
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  min-height:44px;
+  color:var(--acc);
+  font-size:14px;
+  font-weight:600;
+  text-decoration:none;
+}
+#studies .links a:first-child {
+  padding-inline:16px;
+  background:var(--accs);
+  border:1px solid var(--line2);
+  border-radius:10px;
+}
+#studies .links a:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px}
+#studies .links a:first-child:is(:hover,:focus-visible) {border-color:var(--acc)}
+#studies figure {margin:0}
+#studies figure .plate {border-radius:12px;overflow:hidden}
+#studies .fighead,#diagram-detail form {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding-left:16px;
+  border-bottom:1px solid var(--line);
+  margin:0;
+}
+#studies button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:0 16px;
+  min-height:44px;
+  font:500 13px var(--sans,system-ui);
+  background:transparent;
+  border:none;
+  color:var(--acc);
+  cursor:pointer;
+}
+#studies button:hover {background:var(--accs)}
+#studies button:focus-visible {outline-offset:-3px}
+#studies .expand-plate svg {width:14px;fill:none;stroke:currentColor;stroke-width:1.5}
+#studies figcaption {
+  color:var(--mute);
+  margin-top:14px;
+  font-size:14px;
+  line-height:1.6;
+  text-wrap:pretty;
+}
+
+/* The dialog fits a horizontal or vertical drawing to the available width. */
+html:has(#diagram-detail[open]) {overflow:hidden}
+#diagram-detail {
+  width:min(92vw,960px);
+  max-height:90dvh;
+  background:var(--bg);
+  color:var(--ink);
+  border:1px solid var(--line2);
+  border-radius:14px;
+  padding:0;
+}
+#diagram-detail::backdrop {background:rgba(3,7,15,.78)}
+#diagram-detail h3 {font-size:clamp(24px,3vw,34px);line-height:1.15;padding-block:12px}
+#diagram-detail .plate {border:none}
+#diagram-detail .plate svg:last-child {display:none}
+#diagram-detail .bx {rx:5px}
+@media(max-width:620px){
+  #diagram-detail .plate svg:first-child {display:none}
+  #diagram-detail .plate svg:last-child {display:block;max-width:440px;margin-inline:auto}
+}
+#diagram-detail p {padding:18px;color:var(--body);border-top:1px solid var(--line)}
+
+/* The terminal command remains selectable if clipboard access is blocked. */
+#live a,#live .terminal-card {
+  display:flex;
+  gap:14px;
+  align-items:center;
+  justify-content:space-between;
+  padding-block:18px;
+  border-bottom:1px solid var(--line);
+}
+#live b {font-size:18px;font-weight:500}
+#live small,#live code {display:block;font:14px/1.5 var(--sans,system-ui);color:var(--mute);margin-top:4px}
+#live code {font-family:var(--mono);overflow-wrap:anywhere;user-select:all}
+#live a span {font-size:20px;color:var(--acc);flex-shrink:0}
+#live #curl {
+  width:auto;
+  flex-shrink:0;
+  min-height:44px;
+  align-items:center;
+  padding:0 14px;
+  border:1px solid var(--line2);
+  border-radius:10px;
+}
+#live #curl:is(:hover,:focus-visible) {background:var(--accs);border-color:var(--acc)}
+#live #curl span {color:var(--acc);font-size:12px}
+#peek {max-width:calc(100vw - 20px);border-radius:12px;overflow:hidden;pointer-events:auto}
+@media(max-width:900px){
+  #studies .study {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .study-index {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px}
+  .study-index a > span {font-size:15px;margin-top:6px}
+  .study-index small {font-size:13px}
+  #live .terminal-card {align-items:start;flex-direction:column}
+}
+@media print{
+  .study-index,#studies .expand-plate,#live #curl,#peek {display:none}
+  #studies .study {break-inside:avoid}
+}

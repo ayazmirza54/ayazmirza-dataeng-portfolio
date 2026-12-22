@@ -182,15 +182,17 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 
 // ---- line-drawn plates: boxes [x,y,w,label,kind] and edges [from,to] ----
 let plateId=0;
-function plate(d,h=230){
+function plate(d,h=230,{interactive=true,vertical=false}={}){
   const marker="ar"+(++plateId);
-  const H=36,B=d.b.map(([x,y,w,t,k])=>({x,y,w,t,k}));
+  const H=36,width=vertical?360:560;
+  const B=d.b.map(([x,y,w,t,k])=>({x,y,w,t,k}));
   const e=d.e.map(([i,j])=>{const a=B[i],c=B[j],ay=a.y+H/2,cy=c.y+H/2;
-    if(c.x>=a.x+a.w){const x1=a.x+a.w,x2=c.x,m=(x1+x2)/2;return `M${x1},${ay}H${m}V${cy}H${x2-3}`}
-    if(c.x+c.w<=a.x){const x1=a.x,x2=c.x+c.w,m=(x1+x2)/2;return `M${x1},${ay}H${m}V${cy}H${x2+3}`}
+    if(!vertical&&c.x>=a.x+a.w){const x1=a.x+a.w,x2=c.x,m=(x1+x2)/2;return `M${x1},${ay}H${m}V${cy}H${x2-3}`}
+    if(!vertical&&c.x+c.w<=a.x){const x1=a.x,x2=c.x+c.w,m=(x1+x2)/2;return `M${x1},${ay}H${m}V${cy}H${x2+3}`}
     const down=c.y>a.y,x1=a.x+a.w/2,y1=down?a.y+H:a.y,x2=c.x+c.w/2,y2=down?c.y:c.y+H,m=(y1+y2)/2;return `M${x1},${y1}V${m}H${x2}V${down?y2-3:y2+3}`});
-  const t=[[12,12,1,1],[548,12,-1,1],[12,h-12,1,-1],[548,h-12,-1,-1]].map(([x,y,sx,sy])=>`<path class="tick" d="M${x},${y+10*sy}V${y}H${x+10*sx}"/>`).join("");
-  return `<svg viewBox="0 0 560 ${h}" role="img" aria-label="${esc(d.alt)}" data-flow="${esc(JSON.stringify({b:d.b,e:d.e,h}))}"><defs><marker id="${marker}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" style="fill:var(--acc)"/></marker></defs>${t}
+  const t=[[12,12,1,1],[width-12,12,-1,1],[12,h-12,1,-1],[width-12,h-12,-1,-1]].map(([x,y,sx,sy])=>`<path class="tick" d="M${x},${y+10*sy}V${y}H${x+10*sx}"/>`).join("");
+  const flowData=interactive ? ` data-flow="${esc(JSON.stringify({b:d.b,e:d.e,h}))}"` : "";
+  return `<svg viewBox="0 0 ${width} ${h}" role="img" aria-label="${esc(d.alt)}"${flowData}><defs><marker id="${marker}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" style="fill:var(--acc)"/></marker></defs>${t}
   ${e.map(p=>`<path class="ed" pathLength="1" d="${p}" marker-end="url(#${marker})"/>`).join("")}
   ${B.map(b=>`<rect class="bx ${b.k||""}" x="${b.x}" y="${b.y}" width="${b.w}" height="${H}"/><text class="bt" x="${b.x+b.w/2}" y="${b.y+H/2}">${esc(b.t)}</text>`).join("")}</svg>`;
 }
@@ -230,48 +232,130 @@ tabs.forEach((t,i)=>{t.onclick=()=>showStage(i);t.onkeydown=e=>{const k={ArrowDo
 showStage(0,false);
 
 // ---- selected work ----
+// Keep slugs stable. They also appear in the no-script list in index.html.
 const W=[
- {k:"ETL engine · open source · 2026",n:"Openitio",s:"An open ETL workbench, shaped like the enterprise tools I use every day.",
-  p:"I wanted to see how much of an enterprise ETL workflow I could build from scratch. In Openitio, you draw a graph on an Excalidraw canvas. A Python engine runs partitions in parallel and saves checkpoints so a failed job only reruns the affected partition. I built it independently, without Ab Initio code, formats or binaries.",
-  st:"Python (standard-library engine) · FastAPI · React · TypeScript · SQLite · Docker",l:[["Source on GitHub","https://github.com/ayazmirza54/openitio","openitio"]],
-  ft:"Architecture",fc:"Designer → engine → multifile datasets, with the repository and control center alongside",note:["Inside","22 components, checkpoint/restart recovery, a job control center and the openco CLI."],
-  d:{alt:"The graphical designer submits graphs to the OpenCo engine, which writes multifile datasets and records versions and checkpoints in the metadata repository under the control center.",b:[[20,95,120,"OpenGDE"],[190,95,150,"OpenCo engine","hl"],[400,30,140,"MFS · 4 parts"],[400,95,140,"OpenEME repo"],[400,160,140,"OpenControl"]],e:[[0,1],[1,2],[1,3],[1,4]]}},
- {k:"AI ops · pipeline triage · 2026",n:"Night Watch",s:"Overnight pipeline failures, triaged before the morning call.",
-  p:"Night Watch sends recent runs, logs and a runbook to Gemini for triage. Code checks the evidence and allows only low-risk fixes. The on-call engineer can approve other actions by voice in Hindi or English. A hash-chained log records each decision. The demo uses synthetic jobs and logs.",
-  st:"Next.js · FastAPI · Gemini Live API · Postgres (Neon) · Cloud Run",l:[["Live demo","https://factory-os-night-watch.vercel.app","night-watch"],["Source","https://github.com/ayazmirza54/factory-os-the-night-watch"]],
-  ft:"Decision flow",fc:"Alert → triage → deterministic gate → auto-fix, voice approval or escalation",note:["Safety","No action runs on model text alone: a code gate sets the tier, and a voice approval needs a spoken confirm phrase."],
-  d:{alt:"An alert goes to model triage, then a deterministic gate that either auto-fixes, asks the on-call engineer, or escalates.",b:[[20,95,100,"alert"],[150,95,110,"triage","hl"],[290,95,90,"gate","hl"],[420,30,120,"auto-fix"],[420,95,120,"on-call"],[420,160,120,"escalate","x"]],e:[[0,1],[1,2],[2,3],[2,4],[2,5]]}},
- {k:"Developer references · live",n:"Open Manuals",s:"Linux, SQL and AWS references that work offline.",
-  p:"I gathered 8,921 Linux commands, SQL references for 16 database engines and the Open Guide to AWS in one place. You can compare SQL dialects and test queries in the browser. Once loaded, all three manuals work offline.",
-  st:"HTML · JavaScript · zero dependencies · Vercel",l:[["Live site","https://openmanuals.vercel.app","manuals"],["linux.manual","https://linuxmanual.vercel.app","linux-manual"]],
-  ft:"Routing",fc:"One gateway, three static manuals, nothing fetched after load",note:["Status","Live at openmanuals.vercel.app."],
-  d:{alt:"A gateway routes to the Linux, SQL and AWS manuals, all of which work offline.",b:[[20,95,140,"gateway"],[230,30,150,"/linux"],[230,95,150,"/sql","hl"],[230,160,150,"/aws"],[430,95,110,"offline"]],e:[[0,1],[0,2],[0,3],[1,4],[2,4],[3,4]]}},
- {k:"Desktop tool · open source",n:"Echofy",s:"Voice dictation that stays on your machine.",
-  p:"Hold a key to speak and release it to type. Whisper transcribes the audio locally. Echofy sends keystrokes to the active window, so I can dictate inside Remote Desktop sessions. The Windows app ships as a single executable and works without an API key.",
-  st:"Python · faster-whisper · Windows · GitHub Actions",l:[["Download and source","https://github.com/ayazmirza54/echofy","echofy"]],
-  ft:"Data flow",fc:"Hotkey → microphone → local Whisper → keystrokes, over RDP too",note:["Status","v0.1.0 released."],
-  d:{alt:"Holding the hotkey records the microphone, Whisper transcribes locally, and the text is typed as keystrokes.",b:[[20,95,100,"hotkey"],[160,95,110,"mic"],[300,95,120,"whisper","hl"],[450,95,90,"type"]],e:[[0,1],[1,2],[2,3]]}}
+  {
+    id:"openitio", name:"Openitio", category:"Visual ETL", type:"Open source · 2026",
+    summary:"Restart a failed partition without rerunning the whole job.",
+    description:"I built a visual ETL workbench from scratch. Draw a graph on an Excalidraw canvas and a Python engine runs its partitions in parallel. Each partition saves a checkpoint, so recovery can skip finished work.",
+    stack:"Python · FastAPI · React · TypeScript · SQLite · Docker",
+    links:[["Source on GitHub","https://github.com/ayazmirza54/openitio","openitio"]],
+    figure:"Execution model",
+    note:"The workbench includes 22 components, the openco CLI and a job control center. The engine uses only the Python standard library and no Ab Initio code, formats or binaries.",
+    d:{alt:"OpenGDE sends a graph to the OpenCo engine. It writes datasets across four partitions, records versions and checkpoints in OpenEME, and reports to OpenControl.",
+      b:[[20,95,120,"OpenGDE"],[190,95,150,"OpenCo engine","hl"],[400,30,140,"MFS · 4 parts"],[400,95,140,"OpenEME repo"],[400,160,140,"OpenControl"]],
+      e:[[0,1],[1,2],[1,3],[1,4]]}
+  },
+  {
+    id:"night-watch", name:"Night Watch", category:"Pipeline triage", type:"Synthetic demo · 2026",
+    summary:"Which overnight failures need to wake an engineer?",
+    description:"Night Watch sends recent runs, logs and a runbook to Gemini. Code checks the evidence before allowing a low-risk fix, requesting voice approval in Hindi or English, or escalating to the on-call engineer.",
+    stack:"Next.js · FastAPI · Gemini Live API · Postgres (Neon) · Cloud Run",
+    links:[["Live demo","https://factory-os-night-watch.vercel.app","night-watch"],["Source on GitHub","https://github.com/ayazmirza54/factory-os-the-night-watch"]],
+    figure:"Decision flow",
+    note:"Voice approval requires a spoken confirmation phrase. A hash-chained log records every decision. The demo runs on synthetic jobs and logs.",
+    d:{alt:"An alert goes to Gemini for triage. A rules engine chooses an automatic fix, on-call approval or escalation.",
+      b:[[20,95,100,"alert"],[150,95,110,"triage","hl"],[290,95,90,"gate","hl"],[420,30,120,"auto-fix"],[420,95,120,"on-call"],[420,160,120,"escalate","x"]],
+      e:[[0,1],[1,2],[2,3],[2,4],[2,5]]}
+  },
+  {
+    id:"open-manuals", name:"Open Manuals", category:"Offline reference", type:"Live site",
+    summary:"Check a Linux flag or compare SQL dialects offline.",
+    description:"I brought 8,921 Linux commands, SQL references for 16 database engines and the Open Guide to AWS together on one site. You can compare syntax and test queries directly in the browser.",
+    stack:"HTML · JavaScript · Vercel",
+    links:[["Open manuals","https://openmanuals.vercel.app","manuals"],["Linux manual","https://linuxmanual.vercel.app","linux-manual"]],
+    figure:"Offline access",
+    note:"Each manual is a static site with no external dependencies. Load it once and keep reading when the network drops.",
+    d:{alt:"The gateway routes to Linux, SQL and AWS documentation. Each manual works offline after its first load.",
+      b:[[20,95,140,"gateway"],[230,30,150,"/linux"],[230,95,150,"/sql","hl"],[230,160,150,"/aws"],[430,95,110,"offline"]],
+      e:[[0,1],[0,2],[0,3],[1,4],[2,4],[3,4]]}
+  },
+  {
+    id:"echofy", name:"Echofy", category:"Local dictation", type:"Open source · Windows",
+    summary:"Dictate into a Remote Desktop session with a hotkey.",
+    description:"I wanted to speak into the apps I already use. Hold a key to record, then release it. Whisper transcribes locally and Echofy types the result into the active window, including a remote session.",
+    stack:"Python · faster-whisper · Windows · GitHub Actions",
+    links:[["Download and source","https://github.com/ayazmirza54/echofy","echofy"]],
+    figure:"Audio to text",
+    note:"The Windows release ships as one executable. Transcription runs on your machine without a cloud API key.",
+    d:{alt:"Holding a hotkey records the microphone. Whisper transcribes the audio locally and Echofy sends the text as keystrokes.",
+      b:[[20,95,100,"hotkey"],[160,95,110,"mic"],[300,95,120,"whisper","hl"],[450,95,90,"type"]],
+      e:[[0,1],[1,2],[2,3]]}
+  }
 ];
-$("studies").innerHTML=W.map((w,i)=>`<article class="study"><div class="top lab"><span class="acc">Study 0${i+1} / 04</span><span>${esc(w.k)}</span></div><div class="sgrid">
- <div><h3>${esc(w.n)}</h3><p class="sub">${esc(w.s)}</p><p class="desc">${esc(w.p)}</p><p class="stack">${esc(w.st)}</p>
- ${w.l.length?`<div class="links">${w.l.map(([t,u,pv])=>`<a class="ul" href="${u}" rel="noopener"${pv?` data-peek="${pv}"`:""}>${esc(t)} ↗</a>`).join("")}</div>`:""}</div>
- <figure style="margin:0"><div class="fighead lab"><span>Fig. W–0${i+1}</span><span>${esc(w.ft)}</span></div><div class="plate">${plate(w.d)}</div><p class="figcap">${esc(w.fc)}</p>
- <div class="note"><span class="lab acc">${esc(w.note[0])}</span><p>${esc(w.note[1])}</p></div></figure></div></article>`).join("");
+const studies=$("studies");
+const projectIndex=W.map(w=>`
+  <a href="#${w.id}">
+    <img loading="lazy" decoding="async" width="640" height="400" src="assets/previews/${w.links[0][2]}.webp" alt="">
+    <span>${esc(w.name)} <span aria-hidden="true">↓</span></span>
+    <small>${esc(w.category)}</small>
+  </a>`).join("");
 
-// ---- batch lab ----
-const S=[
- {n:"Source",s:"Upstream feed",c:"Sends sales.dat and sales.ctl each night.",ch:"Both files carry today's business date",o:"Upstream team"},
- {n:"Landing",s:"S3 bucket",c:"Files land in s3://landing/sales/.",ch:"Objects exist for today",o:"Platform"},
- {n:"File check",s:"Trigger",c:"The job starts only when the data and control file are both present.",ch:"exists(sales.dat) AND exists(sales.ctl)",o:"Data engineering"},
- {n:"Validate",s:"Count gate",c:"Row count must match the control file.",ch:"count(sales.dat) = ctl.record_count",o:"Data engineering"},
- {n:"Graph",s:"Ab Initio",c:"Cleanse, join and aggregate into staging.",ch:"Graph exit code = 0",o:"Data engineering"},
- {n:"Redshift",s:"Swap load",c:"Swap staging into the live partition.",ch:"Partition swap committed",o:"Data engineering"},
- {n:"Health post",s:"Teams",c:"Post one summary for the team.",ch:"Message delivered",o:"Support"}
-];
-const F={late:{at:2,gate:"Blocked",msg:"sales.dat landed, sales.ctl missing. Downstream jobs held; upstream owner tagged.",fix:"sales.ctl arrived. Resuming from the file check.",from:2},
- count:{at:3,gate:"Quarantine",msg:"12,402 rows vs control 12,480. File moved to s3://quarantine/; yesterday's data stays live.",fix:"Upstream resent the file. Rerunning from the start.",from:0},
- region:{at:5,gate:"Blocked",msg:"Primary region unreachable. Partition swap not attempted.",fix:"",from:5}};
-let just=-1,st=[],sel=3,busy=false,fault=null,runs=0,rows=0,quar=0,lastErr={};
+function renderStudy(w,i){
+  const actions=w.links.map(([label,url,preview])=>`
+    <a href="${esc(url)}" rel="noopener"${preview?` data-peek="${esc(preview)}"`:""} aria-label="${esc(label)} — ${esc(w.name)}">
+      ${esc(label)} <span aria-hidden="true">↗</span>
+    </a>`).join("");
+  return `<article class="study" id="${w.id}" aria-labelledby="${w.id}-name" tabindex="-1">
+    <div>
+      <p class="lab"><span class="acc">${String(i+1).padStart(2,"0")} / ${esc(w.category)}</span> · ${esc(w.type)}</p>
+      <h3 id="${w.id}-name">${esc(w.name)}</h3>
+      <p class="sub">${esc(w.summary)}</p>
+      <p class="desc">${esc(w.description)}</p>
+      <p class="stack">${esc(w.stack)}</p>
+      <div class="links">${actions}</div>
+    </div>
+    <figure>
+      <div class="plate">
+        <div class="fighead">
+          <span class="lab">${esc(w.figure)}</span>
+          <button class="expand-plate" type="button" aria-haspopup="dialog" aria-label="Expand ${esc(w.name)} diagram">
+            Expand <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg>
+          </button>
+        </div>
+        ${plate(w.d)}
+      </div>
+      <figcaption>${esc(w.note)}</figcaption>
+    </figure>
+  </article>`;
+}
+studies.innerHTML=`<nav class="study-index" aria-label="Jump to project">${projectIndex}</nav>
+  ${W.map(renderStudy).join("")}
+  <dialog id="diagram-detail" aria-labelledby="diagram-title">
+    <form method="dialog">
+      <h3 id="diagram-title"></h3>
+      <button autofocus>Close</button>
+    </form>
+    <div class="plate" aria-hidden="true"></div>
+    <p></p>
+  </dialog>`;
+
+// Each column becomes a row on phones, keeping the branching paths in view.
+function verticalPlate(graph){
+  const columns=[...new Set(graph.b.map(([x])=>x))].sort((a,b)=>a-b);
+  const rows=columns.map(x=>graph.b.filter(node=>node[0]===x).sort((a,b)=>a[1]-b[1]));
+  const b=graph.b.map(node=>{
+    const row=columns.indexOf(node[0]),siblings=rows[row];
+    const offset=siblings.indexOf(node)-(siblings.length-1)/2;
+    const width=siblings.length>1?112:152;
+    return [180+offset*(width+6)-width/2,32+row*86,width,node[3],node[4]];
+  });
+  return plate({...graph,b},columns.length*86+14,{interactive:false,vertical:true});
+}
+const diagramDetail=$("diagram-detail");
+studies.querySelectorAll(".expand-plate").forEach((button,i)=>{
+  button.onclick=()=>{
+    const w=W[i];
+    $("diagram-title").textContent=w.name+" · "+w.figure;
+    const viewport=diagramDetail.querySelector(".plate");
+    viewport.innerHTML=plate(w.d,230,{interactive:false})+verticalPlate(w.d);
+    diagramDetail.querySelector("p").textContent=w.d.alt;
+    diagramDetail.showModal();
+    diagramDetail.scrollTop=0;
+  };
+});
+
+const still=matchMedia("(prefers-reduced-motion: reduce)");
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 // A tiny local ETL example. Keep the button focused during playback.
@@ -294,110 +378,42 @@ runSample.onclick=async()=>{
   runSample.removeAttribute("aria-disabled");
 };
 
-const drawLane=()=>{
-  const focused=document.activeElement.closest("#lane .node")?.dataset.i;
-  $("lane").innerHTML=S.map((s,i)=>`
-    <button class="node ${st[i]||""} ${i==sel?"sel":""} ${i==just?"just":""}"
-      type="button" data-i="${i}" aria-pressed="${i==sel}">
-      <span class="n">0${i+1}</span> <b>${esc(s.n)}</b> <small>${esc(s.s)}</small>
-      <span class="sr">Status ${st[i]||"idle"}</span>
-    </button>`).join("");
-  just=-1;
-  if(focused!==undefined)$("lane").children[focused].focus({preventScroll:true});
-};
-const drawInsp=()=>{const s=S[sel];$("ilab").textContent=`Node inspector / 0${sel+1}`;$("iname").textContent=s.n;$("isub").textContent=s.s;
-  $("ikv").innerHTML=[["Contract",s.c],["Check",s.ch],["Last error",lastErr[sel]||"None recorded."],["Owner",s.o]].map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")};
-const gate=(k,v,cls)=>{$("gatek").textContent="Gate / "+k;$("gatev").textContent=v;const p=$("pill");p.className="pill "+(cls||"");p.textContent="● "+({run:"RUNNING",bad:"BLOCKED",ok:"PASSED"}[cls]||"IDLE")};
-let shown=0;const still=matchMedia("(prefers-reduced-motion: reduce)");
-const counters=()=>{$("cr").textContent=String(runs).padStart(3,"0");$("cq").textContent=quar;
-  // rows loaded rolls up to its new value
-  const from=shown,to=rows,t0=performance.now(),f=t=>{const k=still.matches?1:Math.min(1,(t-t0)/600);shown=Math.round(from+(to-from)*(1-(1-k)**3));$("cl").textContent=shown.toLocaleString("en-IN");if(k<1)requestAnimationFrame(f)};
-  if(from==to)$("cl").textContent=to.toLocaleString("en-IN");else requestAnimationFrame(f)};
-const lock=on=>{busy=on;document.querySelectorAll("#data .ctrls .lb").forEach(b=>{if(b.id!="brec")b.disabled=on});if(on)$("brec").disabled=true};
-async function run(from,f){
-  lock(true);fault=f;if(from==0){st=[];runs++;counters()}gate("running","Batch "+String(runs).padStart(3,"0")+" in progress.","run");
-  for(let i=from;i<S.length;i++){
-    st[i]="run";drawLane();sfx.tick(i);await sleep(480);
-    if(f&&F[f].at==i){st[i]="fail";just=i;sfx.fail();lastErr[i]=F[f].msg;if(f=="count")quar++;counters();sel=i;drawLane();drawInsp();
-      gate(F[f].gate,F[f].msg,"bad");lock(false);$("brec").disabled=false;return}
-    st[i]="ok";just=i;drawLane();
-  }
-  rows+=12480;counters();sfx.ok();gate("pass","12,480 rows loaded and the summary posted.","ok");fault=null;lock(false);
-}
-async function recover(){
-  const f=fault;if(!f)return;$("brec").disabled=true;
-  if(f=="region"){lock(true);st[5]="warn";just=-1;drawLane();sfx.warn();gate("cold DR","Standby launched from image, Redshift restored from the cross-region snapshot, replaying from the S3 replica.","run");
-    await sleep(1600);st[5]="ok";st[6]="run";just=5;drawLane();sfx.tick(6);await sleep(480);st[6]="ok";just=6;drawLane();rows+=12480;counters();sfx.ok();fault=null;
-    gate("pass (DR)","Loaded in the standby region; data current to the last snapshot.","ok");lock(false);return}
-  gate("recovering",F[f].fix,"run");await sleep(700);run(F[f].from,null);
-}
-$("lane").onclick=e=>{const b=e.target.closest(".node");if(!b)return;sel=+b.dataset.i;sfx.stage(sel);drawLane();drawInsp();document.querySelector(`.node[data-i="${sel}"]`).focus()};
-$("brun").onclick=()=>!busy&&run(0,null);
-document.querySelectorAll("#data [data-f]").forEach(b=>b.onclick=()=>!busy&&run(0,b.dataset.f));
-$("brec").onclick=recover;
-drawLane();drawInsp();counters();
-
-// ---- health-check walkthrough ----
-const HS=[
- {n:"Trigger",h:"The schedule",b:"Scheduled run starts healthcheck.sh",d:"Same checks the team used to screenshot by hand, in the same order."},
- {n:"EC2 hosts",h:"Hosts",b:"4 / 4 Ab Initio hosts running",d:"Disk and memory under threshold on every host."},
- {n:"Control Center",h:"Overnight jobs",b:"All overnight jobs completed",d:"No failed or late jobs in Control Center."},
- {n:"Datadog",h:"Monitors",b:"No monitors in alert",d:"Latest datapoint 2 minutes old.",
-  sb:"Latest datapoint 47 minutes old",sd:"Older than the 15-minute freshness limit, so this check is marked stale, not green."},
- {n:"CloudWatch",h:"Latency dashboard",b:"Latency within threshold",d:"Read from the same CloudWatch dashboard the team screenshots."},
- {n:"Post",h:"Teams message",b:"",d:""}
-];
-let hi=0,stale=false,htimer=null;
-function drawH(){
-  $("hsteps").innerHTML=HS.map((s,i)=>{const w=stale&&i>=3&&i<=hi&&(i==3||i==5);return `<li class="${i==hi?"cur":""} ${i<hi||(i==hi&&i==5)?(w?"warn":"done"):""}"><span>0${i+1}</span>${s.n}<i aria-hidden="true">${i<hi||(i==hi&&i==5)?(w?"!":"✓"):i==hi?"●":"·"}</i></li>`}).join("");
-  const s=HS[hi],w=stale&&hi==3;let body;
-  if(hi==5)body=`<div class="msg">${stale?`<span class="tagw">NEEDS A LOOK</span>Morning health check: Datadog data is 47 min stale. EC2, Control Center and CloudWatch ok.`:`<span class="tagg">ALL GREEN</span>Morning health check: EC2 4/4 · Control Center ok · Datadog ok · CloudWatch ok.`}</div><p class="d" style="margin-top:12px">${stale?"One stale source turns the whole post amber. Green is only posted when every source is fresh.":"Posted once, in words the whole team can read."}</p>`;
-  else body=`<p class="bigl ${w?"w":""}">${esc(w?s.sb:s.b)}</p><p class="d">${esc(w?s.sd:s.d)}</p>`;
-  $("hart").innerHTML=`<div class="r lab"><span>Step 0${hi+1} / 06 · ${esc(s.n)}</span><span>${stale?"Stale metric injected":"Fixture"}</span></div><h4>${esc(s.h)}</h4>${body}`;
-}
-const hstop=()=>{clearInterval(htimer);htimer=null;$("hrun").textContent="Run trace"};
-const hnext=()=>{if(hi<5){hi++;drawH();hi<5?sfx.tick(hi):stale?sfx.warn():sfx.ok()}};
-$("hstep").onclick=()=>{hstop();hnext()};
-$("hreset").onclick=()=>{hstop();hi=0;drawH()};
-$("hrun").onclick=()=>{if(htimer)return hstop();if(hi==5)hi=0;drawH();$("hrun").textContent="Pause";htimer=setInterval(()=>{hnext();if(hi==5)hstop()},900)};
-$("hstale").onclick=e=>{stale=!stale;e.currentTarget.setAttribute("aria-pressed",stale);drawH()};
-drawH();
-
+initLabs(sfx);
 // ---- capabilities ----
 const C=[["ETL & orchestration","Ab Initio GDE · Control Center · Metadata Hub · Technical Repository · Auth Gateway"],["Cloud","AWS EC2 · S3 · Redshift · CloudWatch · Google Cloud · Azure"],["SQL & warehousing","SQL · PostgreSQL · Redshift · Snowflake"],["Scripting & automation","Shell · Python · Ansible"],["Monitoring","Datadog · CloudWatch · Grafana"],["Reporting & front end","Power BI · React"],["Learning, as familiarity","Docker · Kubernetes · Terraform · CI/CD · LLM APIs"]];
 $("caps").innerHTML=C.map(([a,b],i)=>`<div class="cap"><span>0${i+1}</span><b>${a}</b><p>${b}</p></div>`).join("");
 
-// ---- shell explainer ----
-const LOG=["2026-12-10 01:14:22 INFO  job started","2026-12-10 01:15:03 ERROR s3 file missing","2026-12-10 02:40:11 ERROR count mismatch","2026-12-10 02:58:47 ERROR count mismatch","2026-12-10 03:05:10 INFO  job done"];
-const FILES=["/data/landing/sales_1201.dat  340M  9 days","/data/landing/sales_1208.dat  330M  2 days","/data/landing/cust_1130.dat    40M 10 days","/data/landing/ref.csv           2M 30 days","/data/landing/sales_1125.dat  310M 15 days"];
-const X=[
- {pipe:1,start:["app.log:",...LOG],seg:[
-  ["grep ERROR app.log","Keeps only the lines that contain ERROR.",LOG.filter(l=>l.includes("ERROR"))],
-  ["awk '{print substr($2,1,2)}'","Takes the second field (the time) and prints its first two characters: the hour.",["01","02","02"]],
-  ["sort","Puts equal hours next to each other, which uniq needs.",["01","02","02"]],
-  ["uniq -c","Collapses repeated lines and counts them.",["      1 01","      2 02"]],
-  ["sort -rn","Sorts by that count, biggest first. The worst hour is on top.",["      2 02","      1 01"]]]},
- {pipe:0,start:FILES,seg:[
-  ["find /data/landing","Walks the landing folder and lists everything in it.",FILES],
-  ["-name '*.dat'","Keeps only data files.",FILES.filter(f=>f.includes(".dat"))],
-  ["-mtime +7","Keeps files last changed more than 7 days ago.",[FILES[0],FILES[2],FILES[4]]],
-  ["-size +100M","Keeps files bigger than 100 MB.",[FILES[0],FILES[4]]],
-  ["-exec ls -lh {} +","Runs ls -lh once on everything left, for sizes and dates you can read.",["-rw-r--r-- 1 etl etl 340M Dec  1 sales_1201.dat","-rw-r--r-- 1 etl etl 310M Nov 25 sales_1125.dat"]]]}
-];
-let ci=0,si=0;
-function drawCmd(){const c=X[ci];$("cmd").innerHTML=c.seg.map((s,i)=>`${i&&c.pipe?'<span class="pipe" aria-hidden="true">|</span>':""}<button type="button" aria-pressed="${i==si}" data-i="${i}">${esc(s[0])}</button>`).join("");
-  $("tin").textContent=(si?c.seg[si-1][2]:c.start).join("\n");$("tout").textContent=c.seg[si][2].join("\n");$("tdoes").textContent=c.seg[si][1]}
-$("cmd").onclick=e=>{const b=e.target.closest("button");if(!b)return;si=+b.dataset.i;sfx.stage(si);drawCmd();$("cmd").querySelector(`[data-i="${si}"]`).focus()};
-$("cmdsel").onchange=e=>{ci=+e.target.value;si=0;drawCmd()};
-drawCmd();
-
 // ---- live experiments ----
-// [name, url, tag, preview image in assets/previews/]
-const L=[["Open-source index","https://oss.ayazmirza54.in","Live","oss"],["WebGold","https://webgold.ayazmirza54.in","Live","webgold"],["Writing on DEV","https://dev.to/ayazmirza54","DEV","devto"]];
-const CURL="curl -sL ayazmirza54.in/dev"; // a terminal card: made for a shell, so it's copied rather than opened
-$("live").innerHTML=L.map(([n,u,t,pv])=>`<li><a href="${u}" rel="noopener" data-peek="${pv}"><b>${esc(n)}</b><span>${t} ↗</span></a></li>`).join("")+
-  `<li><button type="button" id="curl"><b>Terminal card · <code>${CURL}</code></b><span id="curlst">Copy command</span></button></li>`;
-$("curl").onclick=async()=>{try{await navigator.clipboard.writeText(CURL);$("curlst").textContent="Copied";sfx.copy()}catch{$("curlst").textContent="Copy failed"}setTimeout(()=>$("curlst").textContent="Copy command",2000)};
+// [name, url, description, preview image in assets/previews/]
+const L=[
+  ["Open-source index","https://oss.ayazmirza54.in","My data engineering tools and repositories","oss"],
+  ["WebGold","https://webgold.ayazmirza54.in","A searchable collection of developer resources","webgold"],
+  ["Writing on DEV","https://dev.to/ayazmirza54","My notes on software and data engineering","devto"]
+];
+const CURL="curl -sL https://ayazmirza54.in/dev";
+$("live").innerHTML=L.map(([name,url,description,preview])=>`
+  <li><a href="${esc(url)}" rel="noopener" data-peek="${preview}">
+    <b>${esc(name)}<small>${esc(description)}</small></b>
+    <span aria-hidden="true">↗</span>
+  </a></li>`).join("")+`
+  <li class="terminal-card">
+    <b>Terminal card<code>${CURL}</code></b>
+    <button type="button" id="curl"><span id="curlst" role="status">Copy command</span></button>
+  </li>`;
+let curlTimer;
+$("curl").onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(CURL);
+    $("curlst").textContent="Copied";
+    sfx.copy();
+  }catch{
+    const selection=window.getSelection();
+    selection?.selectAllChildren($("live").querySelector("code"));
+    $("curlst").textContent="Copy manually";
+  }
+  clearTimeout(curlTimer);
+  curlTimer=setTimeout(()=>$("curlst").textContent="Copy command",3000);
+};
 
 // ---- hover / keyboard-focus preview for project links ----
 const peek=$("peek"),pimg=peek.querySelector("img"),fine=matchMedia("(hover:hover) and (pointer:fine)");
@@ -409,17 +425,25 @@ function showPeek(a){
   $("peekh").textContent=new URL(a.href).host+new URL(a.href).pathname.replace(/\/$/,"");
   peek.hidden=false;
   const r=a.getBoundingClientRect(),w=peek.offsetWidth,h=peek.offsetHeight,g=10;
-  const below=r.bottom+g+h<=innerHeight;
+  const below=r.bottom+h<=innerHeight;
+  if(!below && r.top<h){hidePeek();return}
   peek.style.left=Math.max(g,Math.min(r.left,innerWidth-w-g))+"px";
-  peek.style.top=(below?r.bottom+g:Math.max(g,r.top-g-h))+"px";
+  peek.style.top=(below?Math.floor(r.bottom):Math.ceil(r.top)-h)+"px";
   requestAnimationFrame(()=>peekFor==a&&peek.classList.add("on"));sfx.peek();
 }
 document.addEventListener("pointerover",e=>{const a=e.target.closest("a[data-peek]");if(a&&e.pointerType=="mouse"&&fine.matches&&a!=peekFor)showPeek(a)});
-document.addEventListener("pointerout",e=>{const a=e.target.closest("a[data-peek]");if(a&&!a.contains(e.relatedTarget))hidePeek()});
+// Keep the preview open while moving the pointer between the link and image.
+document.addEventListener("pointerout",e=>{
+  if(!peekFor||e.pointerType!=="mouse")return;
+  if(!peekFor.contains(e.target)&&!peek.contains(e.target))return;
+  if(!peekFor.contains(e.relatedTarget)&&!peek.contains(e.relatedTarget))hidePeek();
+});
 document.addEventListener("focusin",e=>{const a=e.target.closest("a[data-peek]");if(a&&a.matches(":focus-visible"))showPeek(a)});
 document.addEventListener("focusout",e=>{if(e.target.closest("a[data-peek]"))hidePeek()});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"&&peekFor)hidePeek()});
 addEventListener("scroll",()=>peekFor&&hidePeek(),{passive:true});
+addEventListener("resize",()=>peekFor&&hidePeek());
+pimg.addEventListener("error",hidePeek);
 
 // ---- config: résumé, email ----
 document.querySelectorAll(".resume").forEach(a=>{a.href=RESUME_URL;a.target="_blank";a.rel="noopener";a.hidden=!RESUME_URL});
@@ -461,7 +485,7 @@ if(!navigator.connection?.saveData){
 
 // ---- dark by default; light on request, remembered per browser ----
 const root=document.documentElement,mode=$("mode");
-const setMode=m=>{root.dataset.mode=m;document.querySelector('meta[name="theme-color"]').content=m==="light"?"#fbfbf8":"#0b1112";mode.textContent=m=="light"?"Dark":"Light";mode.setAttribute("aria-label",`Switch to ${m=="light"?"dark":"light"} mode`)};
+const setMode=m=>{root.dataset.mode=m;document.querySelector('meta[name="theme-color"]').content=m==="light"?"#f7f9ff":"#080d17";mode.setAttribute("aria-label",`Switch to ${m=="light"?"dark":"light"} mode`)};
 try{setMode(localStorage.getItem("mode")||"dark")}catch{setMode("dark")}
 mode.onclick=()=>{const m=root.dataset.mode=="light"?"dark":"light";setMode(m);sfx.toggle(m=="light");try{localStorage.setItem("mode",m)}catch{}};
 
@@ -483,7 +507,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("focusin",e=>{
   if(!nav.contains(e.target)&&e.target!==mb)toggleMenu(false);
 });
-matchMedia("(max-width:1200px)").addEventListener("change",()=>toggleMenu(false));
+matchMedia("(max-width:1080px)").addEventListener("change",()=>toggleMenu(false));
 
 const links=[...nav.querySelectorAll("a")];
 const sections=[...document.querySelectorAll("main section[id]")];

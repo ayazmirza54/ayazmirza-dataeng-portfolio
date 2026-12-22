@@ -3,7 +3,7 @@
 // no-JavaScript fallback and is swapped here once the libraries have loaded.
 // Icons: Lucide (ISC), https://lucide.dev. Built from build/flow.src.js by build/icons.py.
 (() => {
-  const {createElement: h, useCallback} = React;
+  const {createElement: h} = React;
   const RF = window.ReactFlow, {Handle, Position, MarkerType, Background} = RF;
   const ICONS = __ICONS__;
 
@@ -49,18 +49,27 @@
     return {nodes, edges};
   }
 
-  function Diagram({graph}) {
-    const {nodes, edges} = graph;
-    const onInit = useCallback(inst => {
-      const el = inst && document.querySelector(`[data-flow-id="${graph.id}"]`);
-      if (el) new ResizeObserver(() => inst.fitView({padding: .08})).observe(el);
-    }, []);
-    return h(RF.default, {
+  const mounted = new Map();
+  function mount(box, {nodes, edges}) {
+    const root = ReactDOM.createRoot(box);
+    let resize;
+    const onInit = inst => {
+      if (!mounted.has(box)) return;
+      resize?.disconnect();
+      resize = new ResizeObserver(() => inst.fitView({padding: .08}));
+      resize.observe(box);
+    };
+    mounted.set(box, () => {
+      resize?.disconnect();
+      root.unmount();
+    });
+    root.render(h(RF.default, {
+      id: box.dataset.flowId, // scope SVG markers and accessibility IDs to this diagram
       defaultNodes: nodes, defaultEdges: edges, nodeTypes, onInit, fitView: true, fitViewOptions: {padding: .08}, minZoom: .2,
       nodesConnectable: false, elementsSelectable: false, nodesFocusable: false, edgesFocusable: false,
       panOnDrag: false, zoomOnScroll: false, zoomOnPinch: false, zoomOnDoubleClick: false, panOnScroll: false, preventScrolling: false,
       proOptions: {hideAttribution: true} // credited in the footer and in assets/vendor/LICENSES.txt
-    }, h(Background, {gap: 16, size: 1}));
+    }, h(Background, {gap: 16, size: 1})));
   }
 
   let count = 0;
@@ -73,12 +82,19 @@
     box.style.aspectRatio = `560 / ${spec.h}`;
     if (svgEl.style.width) box.style.width = svgEl.style.width;
     svgEl.replaceWith(box);
-    ReactDOM.createRoot(box).render(h(Diagram, {graph: {id, ...toFlow(spec)}}));
+    mount(box, toFlow(spec));
   }
   const scan = root => root.querySelectorAll && root.querySelectorAll("svg[data-flow]").forEach(upgrade);
   scan(document);
-  // the approach stepper redraws its plate on every click: upgrade new plates as they appear
-  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType == 1 && (n.matches("svg[data-flow]") ? upgrade(n) : scan(n)))))
-    .observe(document.body, {childList: true, subtree: true});
+  // Only the approach stepper replaces its plate. Ignore React's internal DOM updates.
+  const stepper = document.getElementById("pfig");
+  if (stepper) new MutationObserver(() => {
+    for (const [box, dispose] of mounted) {
+      if (box.isConnected) continue;
+      mounted.delete(box);
+      dispose();
+    }
+    scan(stepper);
+  }).observe(stepper, {childList: true});
   document.documentElement.classList.add("flows");
 })();
